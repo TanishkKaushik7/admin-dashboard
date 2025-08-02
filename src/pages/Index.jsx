@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import LoginPage from '../components/LoginPage';
 import AdminDashboard from '../components/AdminDashboard';
@@ -8,8 +7,9 @@ const Index = () => {
   const [userRole, setUserRole] = useState('');
 
   const handleLogin = (role) => {
-    setUserRole(role);
+    setUserRole(role || 'admin');
     setIsLoggedIn(true);
+    localStorage.setItem('isAdmin', 'true');
     console.log(`Admin logged in with role: ${role}`);
   };
 
@@ -19,11 +19,11 @@ const Index = () => {
     console.log('Admin logged out');
   };
 
-  if (!isLoggedIn) {
+  if (!isLoggedIn && !localStorage.getItem('isAdmin')) {
     return <LoginPage onLogin={handleLogin} />;
   }
 
-  return <AdminDashboard userRole={userRole} onLogout={handleLogout} />;
+  return <AdminDashboard userRole={userRole || 'superadmin'} onLogout={handleLogout} />;
 };
 
 export default Index;

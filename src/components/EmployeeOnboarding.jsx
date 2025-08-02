@@ -1,19 +1,5 @@
-import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Badge } from '../components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import React, { useState, useEffect } from 'react';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '../components/ui/table';
-import {
-  Users,
   Upload,
   CheckCircle,
   Clock,
@@ -23,6 +9,108 @@ import {
   FileText
 } from 'lucide-react';
 import { GBU_SCHOOLS } from '../data/gbuMasterData';
+
+// Custom Tabs Components
+const CustomTabs = ({ defaultValue, children }) => {
+  const [activeTab, setActiveTab] = useState(defaultValue);
+  
+  const tabsList = React.Children.map(children, child => {
+    if (child.type === CustomTabsList) {
+      return React.cloneElement(child, { activeTab, setActiveTab });
+    }
+    return child;
+  });
+
+  return (
+    <div className="space-y-6">
+      {tabsList}
+      {React.Children.map(children, child => {
+        if (child.type === CustomTabsContent && child.props.value === activeTab) {
+          return child;
+        }
+        return null;
+      })}
+    </div>
+  );
+};
+
+const CustomTabsList = ({ children, activeTab, setActiveTab }) => {
+  return (
+    <div className="relative">
+      {/* Mobile View (scrollable) */}
+      <div className="block md:hidden overflow-x-auto">
+        <div className="inline-flex gap-2 min-w-max pb-2">
+          {React.Children.map(children, child => (
+            <button
+              key={child.props.value}
+              className={`flex items-center justify-center py-2 px-4 text-xs whitespace-nowrap rounded ${
+                activeTab === child.props.value 
+                  ? 'bg-blue-100 text-blue-800' 
+                  : 'bg-gray-100 text-gray-600'
+              }`}
+              onClick={() => setActiveTab(child.props.value)}
+            >
+              {child.props.children}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Desktop View (grid layout) */}
+      <div className="hidden md:flex items-center justify-center">
+        <div className="grid grid-cols-3 gap-4 pb-2">
+          {React.Children.map(children, child => (
+            <button
+              key={child.props.value}
+              className={`flex items-center justify-center py-2 px-4 text-base whitespace-nowrap rounded ${
+                activeTab === child.props.value 
+                  ? 'bg-blue-100 text-blue-800' 
+                  : 'bg-gray-100 text-gray-600'
+              }`}
+              onClick={() => setActiveTab(child.props.value)}
+            >
+              {child.props.children}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CustomTabsTrigger = ({ value, children }) => {
+  return <div data-value={value}>{children}</div>;
+};
+
+const CustomTabsContent = ({ value, children }) => {
+  return <div data-value={value}>{children}</div>;
+};
+
+// Helper function for responsive inline styles
+const responsiveStyle = (windowWidth, baseStyles, sm = {}, md = {}, lg = {}) => {
+  let currentStyles = { ...baseStyles };
+
+  if (windowWidth >= 640) {
+    currentStyles = { ...currentStyles, ...sm };
+  }
+  if (windowWidth >= 768) {
+    currentStyles = { ...currentStyles, ...md };
+  }
+  if (windowWidth >= 1024) {
+    currentStyles = { ...currentStyles, ...lg };
+  }
+  return currentStyles;
+};
+
+// Debounce utility function
+const debounce = (func, delay) => {
+  let timeout;
+  return function(...args) {
+    const context = this;
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(context, args), delay);
+  };
+};
 
 const EmployeeOnboarding = () => {
   const [selectedSchool, setSelectedSchool] = useState('');
@@ -39,6 +127,18 @@ const EmployeeOnboarding = () => {
     employeeId: '',
     extraRoles: [],
   });
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+    const debouncedHandleResize = debounce(handleResize, 250);
+    window.addEventListener('resize', debouncedHandleResize);
+    return () => {
+      window.removeEventListener('resize', debouncedHandleResize);
+    };
+  }, []);
 
   const designations = [
     'Professor',
@@ -131,424 +231,606 @@ const EmployeeOnboarding = () => {
   };
 
   const getStatusBadge = (status) => {
+    let badgeStyle = {
+      display: 'inline-flex',
+      alignItems: 'center',
+      padding: '0.25rem 0.5rem',
+      borderRadius: '0.25rem',
+      fontSize: '0.75rem',
+      fontWeight: '500',
+      gap: '0.25rem'
+    };
+    let icon;
+
     switch (status) {
       case 'Completed':
-        return (
-          <Badge className="bg-green-100 text-green-800">
-            <CheckCircle className="w-3 h-3 mr-1" />
-            {status}
-          </Badge>
-        );
+        badgeStyle = { ...badgeStyle, backgroundColor: '#d1fae5', color: '#065f46' };
+        icon = <CheckCircle style={{ width: '0.75rem', height: '0.75rem', marginRight: '0.25rem' }} />;
+        break;
       case 'In Progress':
-        return (
-          <Badge variant="secondary">
-            <Clock className="w-3 h-3 mr-1" />
-            {status}
-          </Badge>
-        );
+        badgeStyle = { ...badgeStyle, backgroundColor: '#f3f4f6', color: '#4b5563' };
+        icon = <Clock style={{ width: '0.75rem', height: '0.75rem', marginRight: '0.25rem' }} />;
+        break;
       case 'Pending':
-        return (
-          <Badge variant="outline">
-            <Clock className="w-3 h-3 mr-1" />
-            {status}
-          </Badge>
-        );
+        badgeStyle = { ...badgeStyle, border: '1px solid #d1d5db', color: '#4b5563' };
+        icon = <Clock style={{ width: '0.75rem', height: '0.75rem', marginRight: '0.25rem' }} />;
+        break;
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        badgeStyle = { ...badgeStyle, border: '1px solid #d1d5db', color: '#4b5563' };
     }
+    return (
+      <span style={badgeStyle}>
+        {icon}
+        {status}
+      </span>
+    );
   };
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
+    <div style={{ padding: '1.5rem', maxWidth: '1200px', margin: '0 auto', fontFamily: 'sans-serif' }}>
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div
+        style={responsiveStyle(
+          windowWidth,
+          { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', marginBottom: '1.5rem' },
+          {},
+          {},
+          { flexDirection: 'row', alignItems: 'center' }
+        )}
+      >
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Employee Onboarding</h2>
-          <p className="text-gray-600">Streamlined faculty and staff onboarding process</p>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#1a202c', marginBottom: '0.25rem' }}>Employee Onboarding</h2>
+          <p style={{ color: '#4a5568' }}>Streamlined faculty and staff onboarding process</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="flex-1 sm:flex-none">
-            <Upload className="w-4 h-4 mr-2" />
-            <span className="whitespace-nowrap">Bulk Upload</span>
-          </Button>
-          <Button variant="outline" className="flex-1 sm:flex-none">
-            <FileText className="w-4 h-4 mr-2" />
-            <span className="whitespace-nowrap">Export Report</span>
-          </Button>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <button
+            style={{
+              padding: '0.5rem 1rem',
+              border: '1px solid #d1d5db',
+              borderRadius: '0.375rem',
+              backgroundColor: 'white',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.875rem',
+              fontWeight: '500',
+              color: '#374151'
+            }}
+          >
+            <Upload style={{ width: '1rem', height: '1rem', marginRight: '0.5rem' }} />
+            <span>Bulk Upload</span>
+          </button>
+          <button
+            style={{
+              padding: '0.5rem 1rem',
+              border: '1px solid #d1d5db',
+              borderRadius: '0.375rem',
+              backgroundColor: 'white',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.875rem',
+              fontWeight: '500',
+              color: '#374151'
+            }}
+          >
+            <FileText style={{ width: '1rem', height: '1rem', marginRight: '0.5rem' }} />
+            <span>Export Report</span>
+          </button>
         </div>
       </div>
 
-      {/* Main Tabs */}
-      <Tabs defaultValue="new-onboarding" className="space-y-6">
-        <div className="relative">
-          <TabsList className="w-full overflow-x-auto pb-2">
-            <div className="flex space-x-4 min-w-max">
-              <TabsTrigger value="new-onboarding" className="px-4 py-2 whitespace-nowrap">
-                New Onboarding
-              </TabsTrigger>
-              <TabsTrigger value="in-progress" className="px-4 py-2 whitespace-nowrap">
-                In Progress
-              </TabsTrigger>
-              <TabsTrigger value="completed" className="px-4 py-2 whitespace-nowrap">
-                Completed
-              </TabsTrigger>
-            </div>
-          </TabsList>
-        </div>
+      {/* Custom Tabs Implementation */}
+      <CustomTabs defaultValue="new-onboarding">
+        <CustomTabsList>
+          <CustomTabsTrigger value="new-onboarding">New Onboarding</CustomTabsTrigger>
+          <CustomTabsTrigger value="in-progress">In Progress</CustomTabsTrigger>
+          <CustomTabsTrigger value="completed">Completed</CustomTabsTrigger>
+        </CustomTabsList>
 
-        {/* New Onboarding Tab */}
-        <TabsContent value="new-onboarding" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Onboarding Form */}
-            <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <UserPlus className="w-5 h-5" />
-                  New Employee Onboarding
-                </CardTitle>
-                <CardDescription>
-                  Add new faculty or staff member to GBU system
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* School and Department Selection */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">School *</label>
-                    <select 
-                      className="w-full p-2 border border-gray-300 rounded-md"
-                      value={selectedSchool}
-                      onChange={(e) => handleSchoolChange(e.target.value)}
-                    >
-                      <option value="">Select School</option>
-                      {GBU_SCHOOLS.map(school => (
-                        <option key={school.id} value={school.id}>
-                          {school.name} ({school.code})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Department *</label>
-                    <select 
-                      className="w-full p-2 border border-gray-300 rounded-md"
-                      value={selectedDepartment}
-                      onChange={(e) => setSelectedDepartment(e.target.value)}
-                      disabled={!selectedSchool}
-                    >
-                      <option value="">Select Department</option>
-                      {getSelectedSchoolData()?.departments.map(dept => (
-                        <option key={dept.id} value={dept.id}>
-                          {dept.name} ({dept.code})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+        <CustomTabsContent value="new-onboarding">
+          <div style={{ marginTop: '1.5rem' }}>
+            <div
+              style={responsiveStyle(
+                windowWidth,
+                { display: 'grid', gridTemplateColumns: '1fr', gap: '1.5rem' },
+                {},
+                {},
+                { gridTemplateColumns: '2fr 1fr' }
+              )}
+            >
+              {/* Onboarding Form Card */}
+              <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)', padding: '1.5rem' }}>
+                <div style={{ borderBottom: '1px solid #e5e7eb', paddingBottom: '1rem', marginBottom: '1.5rem' }}>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#1a202c', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                    <UserPlus style={{ width: '1.25rem', height: '1.25rem' }} />
+                    New Employee Onboarding
+                  </h3>
+                  <p style={{ color: '#4a5568' }}>Add new faculty or staff member to GBU system</p>
                 </div>
-
-                {/* Personal Information */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">First Name *</label>
-                    <Input 
-                      placeholder="Enter first name"
-                      value={formData.firstName}
-                      onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Last Name *</label>
-                    <Input 
-                      placeholder="Enter last name"
-                      value={formData.lastName}
-                      onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Phone Number *</label>
-                    <Input 
-                      placeholder="Enter phone number"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Designation *</label>
-                    <select 
-                      className="w-full p-2 border border-gray-300 rounded-md"
-                      value={formData.designation}
-                      onChange={(e) => setFormData({...formData, designation: e.target.value})}
-                    >
-                      <option value="">Select Designation</option>
-                      {designations.map(designation => (
-                        <option key={designation} value={designation}>
-                          {designation}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Highest Qualification *</label>
-                    <Input 
-                      placeholder="e.g., Ph.D. in Computer Science"
-                      value={formData.qualification}
-                      onChange={(e) => setFormData({...formData, qualification: e.target.value})}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Experience (Years) *</label>
-                    <Input 
-                      type="number"
-                      placeholder="Years of experience"
-                      value={formData.experience}
-                      onChange={(e) => setFormData({...formData, experience: e.target.value})}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-2">Joining Date *</label>
-                  <Input 
-                    type="date"
-                    value={formData.joiningDate}
-                    onChange={(e) => setFormData({...formData, joiningDate: e.target.value})}
-                  />
-                </div>
-
-                {/* Auto-generated fields */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Employee ID (Auto-generated)</label>
-                    <div className="flex gap-2">
-                      <Input 
-                        value={formData.employeeId || generateEmployeeId()}
-                        readOnly
-                        className="bg-gray-50"
-                      />
-                      <Button 
-                        type="button" 
-                        variant="outline"
-                        onClick={() => setFormData({...formData, employeeId: generateEmployeeId()})}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                  {/* School and Department Selection */}
+                  <div
+                    style={responsiveStyle(
+                      windowWidth,
+                      { display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' },
+                      { gridTemplateColumns: '1fr 1fr' }
+                    )}
+                  >
+                    <div>
+                      <label htmlFor="school" style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>School *</label>
+                      <select
+                        id="school"
+                        style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem' }}
+                        value={selectedSchool}
+                        onChange={(e) => handleSchoolChange(e.target.value)}
                       >
-                        Generate
-                      </Button>
+                        <option value="">Select School</option>
+                        {GBU_SCHOOLS.map(school => (
+                          <option key={school.id} value={school.id}>
+                            {school.name} ({school.code})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="department" style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Department *</label>
+                      <select
+                        id="department"
+                        style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem' }}
+                        value={selectedDepartment}
+                        onChange={(e) => setSelectedDepartment(e.target.value)}
+                        disabled={!selectedSchool}
+                      >
+                        <option value="">Select Department</option>
+                        {getSelectedSchoolData()?.departments.map(dept => (
+                          <option key={dept.id} value={dept.id}>
+                            {dept.name} ({dept.code})
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">GBU Email (Auto-generated)</label>
-                    <div className="flex gap-2">
-                      <Input 
-                        value={generateEmail()}
-                        readOnly
-                        className="bg-gray-50"
+
+                  {/* Personal Information */}
+                  <div
+                    style={responsiveStyle(
+                      windowWidth,
+                      { display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' },
+                      { gridTemplateColumns: '1fr 1fr' }
+                    )}
+                  >
+                    <div>
+                      <label htmlFor="firstName" style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>First Name *</label>
+                      <input
+                        type="text"
+                        id="firstName"
+                        placeholder="Enter first name"
+                        style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem' }}
+                        value={formData.firstName}
+                        onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                       />
-                      <Button type="button" variant="outline">
-                        <Mail className="w-4 h-4" />
-                      </Button>
+                    </div>
+                    <div>
+                      <label htmlFor="lastName" style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Last Name *</label>
+                      <input
+                        type="text"
+                        id="lastName"
+                        placeholder="Enter last name"
+                        style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem' }}
+                        value={formData.lastName}
+                        onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                      />
                     </div>
                   </div>
-                </div>
 
-                {/* Extra Roles */}
-                <div>
-                  <label className="block text-sm font-medium mb-2">Additional Roles (Optional)</label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {extraRoles.map(role => (
-                      <label key={role} className="flex items-center space-x-2">
-                        <input type="checkbox" className="rounded" />
-                        <span className="text-sm">{role}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Document Upload Section */}
-                <div className="space-y-4">
-                  <h4 className="font-medium">Document Upload</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div
+                    style={responsiveStyle(
+                      windowWidth,
+                      { display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' },
+                      { gridTemplateColumns: '1fr 1fr' }
+                    )}
+                  >
                     <div>
-                      <label className="block text-sm font-medium mb-2">Offer Letter *</label>
-                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
-                        <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                        <p className="text-sm text-gray-600">Drop files here or click to upload</p>
-                        <input type="file" className="hidden" accept=".pdf,.doc,.docx" />
-                      </div>
+                      <label htmlFor="phone" style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Phone Number *</label>
+                      <input
+                        type="text"
+                        id="phone"
+                        placeholder="Enter phone number"
+                        style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem' }}
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-2">ID Proof *</label>
-                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
-                        <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                        <p className="text-sm text-gray-600">Drop files here or click to upload</p>
-                        <input type="file" className="hidden" accept=".pdf,.jpg,.png" />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Degree Certificate *</label>
-                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
-                        <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                        <p className="text-sm text-gray-600">Drop files here or click to upload</p>
-                        <input type="file" className="hidden" accept=".pdf,.jpg,.png" />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Resume/CV *</label>
-                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
-                        <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                        <p className="text-sm text-gray-600">Drop files here or click to upload</p>
-                        <input type="file" className="hidden" accept=".pdf,.doc,.docx" />
-                      </div>
+                      <label htmlFor="designation" style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Designation *</label>
+                      <select
+                        id="designation"
+                        style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem' }}
+                        value={formData.designation}
+                        onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
+                      >
+                        <option value="">Select Designation</option>
+                        {designations.map(designation => (
+                          <option key={designation} value={designation}>
+                            {designation}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Button type="submit" className="flex-1">
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Submit Onboarding
-                  </Button>
-                  <Button type="button" variant="outline" className="flex-1 sm:flex-none">
-                    Save
-                  </Button>
+                  <div
+                    style={responsiveStyle(
+                      windowWidth,
+                      { display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' },
+                      { gridTemplateColumns: '1fr 1fr' }
+                    )}
+                  >
+                    <div>
+                      <label htmlFor="qualification" style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Highest Qualification *</label>
+                      <input
+                        type="text"
+                        id="qualification"
+                        placeholder="e.g., Ph.D. in Computer Science"
+                        style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem' }}
+                        value={formData.qualification}
+                        onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="experience" style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Experience (Years) *</label>
+                      <input
+                        type="number"
+                        id="experience"
+                        placeholder="Years of experience"
+                        style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem' }}
+                        value={formData.experience}
+                        onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="joiningDate" style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Joining Date *</label>
+                    <input
+                      type="date"
+                      id="joiningDate"
+                      style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem' }}
+                      value={formData.joiningDate}
+                      onChange={(e) => setFormData({ ...formData, joiningDate: e.target.value })}
+                    />
+                  </div>
+
+                  {/* Auto-generated fields */}
+                  <div
+                    style={responsiveStyle(
+                      windowWidth,
+                      { display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' },
+                      { gridTemplateColumns: '1fr 1fr' }
+                    )}
+                  >
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Employee ID (Auto-generated)</label>
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <input
+                          type="text"
+                          value={formData.employeeId || generateEmployeeId()}
+                          readOnly
+                          style={{ flexGrow: 1, padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem', backgroundColor: '#f9fafb' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setFormData({ ...formData, employeeId: generateEmployeeId() })}
+                          style={{
+                            padding: '0.5rem 1rem',
+                            border: '1px solid #d1d5db',
+                            borderRadius: '0.375rem',
+                            backgroundColor: 'white',
+                            cursor: 'pointer',
+                            fontSize: '0.875rem',
+                            fontWeight: '500',
+                            color: '#374151'
+                          }}
+                        >
+                          Generate
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>GBU Email (Auto-generated)</label>
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <input
+                          type="text"
+                          value={generateEmail()}
+                          readOnly
+                          style={{ flexGrow: 1, padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem', backgroundColor: '#f9fafb' }}
+                        />
+                        <button
+                          type="button"
+                          style={{
+                            padding: '0.5rem 1rem',
+                            border: '1px solid #d1d5db',
+                            borderRadius: '0.375rem',
+                            backgroundColor: 'white',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '0.875rem',
+                            fontWeight: '500',
+                            color: '#374151'
+                          }}
+                        >
+                          <Mail style={{ width: '1rem', height: '1rem' }} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Extra Roles */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Additional Roles (Optional)</label>
+                    <div
+                      style={responsiveStyle(
+                        windowWidth,
+                        { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' },
+                        { gridTemplateColumns: '1fr 1fr 1fr' }
+                      )}
+                    >
+                      {extraRoles.map(role => (
+                        <label key={role} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <input type="checkbox" style={{ borderRadius: '0.25rem' }} />
+                          <span style={{ fontSize: '0.875rem' }}>{role}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Document Upload Section */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    <h4 style={{ fontSize: '1rem', fontWeight: '500' }}>Document Upload</h4>
+                    <div
+                      style={responsiveStyle(
+                        windowWidth,
+                        { display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' },
+                        { gridTemplateColumns: '1fr 1fr' }
+                      )}
+                    >
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Offer Letter *</label>
+                        <div style={{ border: '2px dashed #d1d5db', borderRadius: '0.5rem', padding: '1rem', textAlign: 'center' }}>
+                          <Upload style={{ width: '2rem', height: '2rem', margin: '0 auto 0.5rem', color: '#9ca3af' }} />
+                          <p style={{ fontSize: '0.875rem', color: '#4b5563' }}>Drop files here or click to upload</p>
+                          <input type="file" style={{ display: 'none' }} accept=".pdf,.doc,.docx" />
+                        </div>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>ID Proof *</label>
+                        <div style={{ border: '2px dashed #d1d5db', borderRadius: '0.5rem', padding: '1rem', textAlign: 'center' }}>
+                          <Upload style={{ width: '2rem', height: '2rem', margin: '0 auto 0.5rem', color: '#9ca3af' }} />
+                          <p style={{ fontSize: '0.875rem', color: '#4b5563' }}>Drop files here or click to upload</p>
+                          <input type="file" style={{ display: 'none' }} accept=".pdf,.jpg,.png" />
+                        </div>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Degree Certificate *</label>
+                        <div style={{ border: '2px dashed #d1d5db', borderRadius: '0.5rem', padding: '1rem', textAlign: 'center' }}>
+                          <Upload style={{ width: '2rem', height: '2rem', margin: '0 auto 0.5rem', color: '#9ca3af' }} />
+                          <p style={{ fontSize: '0.875rem', color: '#4b5563' }}>Drop files here or click to upload</p>
+                          <input type="file" style={{ display: 'none' }} accept=".pdf,.jpg,.png" />
+                        </div>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', marginBottom: '0.5rem' }}>Resume/CV *</label>
+                        <div style={{ border: '2px dashed #d1d5db', borderRadius: '0.5rem', padding: '1rem', textAlign: 'center' }}>
+                          <Upload style={{ width: '2rem', height: '2rem', margin: '0 auto 0.5rem', color: '#9ca3af' }} />
+                          <p style={{ fontSize: '0.875rem', color: '#4b5563' }}>Drop files here or click to upload</p>
+                          <input type="file" style={{ display: 'none' }} accept=".pdf,.doc,.docx" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    style={responsiveStyle(
+                      windowWidth,
+                      { display: 'flex', flexDirection: 'column', gap: '0.75rem' },
+                      { flexDirection: 'row' }
+                    )}
+                  >
+                    <button
+                      type="submit"
+                      style={{
+                        flex: 1,
+                        padding: '0.75rem 1.5rem',
+                        borderRadius: '0.375rem',
+                        backgroundColor: '#2563eb',
+                        color: 'white',
+                        fontWeight: '500',
+                        cursor: 'pointer',
+                        border: 'none',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1rem'
+                      }}
+                    >
+                      <UserPlus style={{ width: '1rem', height: '1rem', marginRight: '0.5rem' }} />
+                      Submit Onboarding
+                    </button>
+                    <button
+                      type="button"
+                      style={responsiveStyle(
+                        windowWidth,
+                        {
+                          flex: 1,
+                          padding: '0.75rem 1.5rem',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '0.375rem',
+                          backgroundColor: 'white',
+                          cursor: 'pointer',
+                          fontSize: '1rem',
+                          fontWeight: '500',
+                          color: '#374151'
+                        },
+                        { flex: 'none' }
+                      )}
+                    >
+                      Save
+                    </button>
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-            
-            {/* Progress Tracker */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Onboarding Progress</CardTitle>
-                <CardDescription>Track completion status</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
+              </div>
+
+              {/* Progress Tracker Card */}
+              <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)', padding: '1.5rem' }}>
+                <div style={{ borderBottom: '1px solid #e5e7eb', paddingBottom: '1rem', marginBottom: '1.5rem' }}>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#1a202c' }}>Onboarding Progress</h3>
+                  <p style={{ color: '#4a5568' }}>Track completion status</p>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   {onboardingSteps.map((step) => (
-                    <div key={step.id} className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                        step.completed ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'
-                      }`}>
+                    <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <div
+                        style={{
+                          width: '2rem',
+                          height: '2rem',
+                          borderRadius: '9999px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: step.completed ? '#d1fae5' : '#f3f4f6',
+                          color: step.completed ? '#065f46' : '#9ca3af'
+                        }}
+                      >
                         {step.completed ? (
-                          <CheckCircle className="w-4 h-4" />
+                          <CheckCircle style={{ width: '1rem', height: '1rem' }} />
                         ) : (
-                          <step.icon className="w-4 h-4" />
+                          <step.icon style={{ width: '1rem', height: '1rem' }} />
                         )}
                       </div>
-                      <p className={`text-sm font-medium ${
-                        step.completed ? 'text-green-600' : 'text-gray-600'
-                      }`}>
+                      <p
+                        style={{
+                          fontSize: '0.875rem',
+                          fontWeight: '500',
+                          color: step.completed ? '#065f46' : '#4b5563'
+                        }}
+                      >
                         {step.name}
                       </p>
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
-        </TabsContent>
+        </CustomTabsContent>
 
-        {/* In Progress Tab */}
-        <TabsContent value="in-progress" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Onboarding In Progress</CardTitle>
-              <CardDescription>Employees currently in the onboarding process</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table className="min-w-[800px] md:min-w-full">
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="whitespace-nowrap">Name</TableHead>
-                      <TableHead className="whitespace-nowrap">School/Dept</TableHead>
-                      <TableHead className="whitespace-nowrap">Designation</TableHead>
-                      <TableHead className="whitespace-nowrap">Employee ID</TableHead>
-                      <TableHead className="whitespace-nowrap">Status</TableHead>
-                      <TableHead className="whitespace-nowrap">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {recentOnboardings.filter(emp => emp.status === 'In Progress').map((employee) => (
-                      <TableRow key={employee.id}>
-                        <TableCell className="font-medium whitespace-nowrap">{employee.name}</TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          <div className="font-medium">{employee.school}</div>
-                          <div className="text-sm text-gray-500">{employee.department}</div>
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">{employee.designation}</TableCell>
-                        <TableCell className="whitespace-nowrap">{employee.employeeId}</TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">
-                            <Clock className="w-3 h-3 mr-1" />
-                            {employee.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Button size="sm" variant="outline" className="whitespace-nowrap">
+        <CustomTabsContent value="in-progress">
+          <div style={{ marginTop: '1.5rem' }}>
+            <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)', padding: '1.5rem' }}>
+              <div style={{ borderBottom: '1px solid #e5e7eb', paddingBottom: '1rem', marginBottom: '1.5rem' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#1a202c' }}>Onboarding In Progress</h3>
+                <p style={{ color: '#4a5568' }}>Employees currently in the onboarding process</p>
+              </div>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '800px' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid #e5e7eb' }}>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Name</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>School/Dept</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Designation</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Employee ID</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Status</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentOnboardings.filter(emp => emp.status === 'In Progress' || emp.status === 'Pending').map((employee) => (
+                      <tr key={employee.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
+                        <td style={{ padding: '0.75rem', fontWeight: '500', whiteSpace: 'nowrap' }}>{employee.name}</td>
+                        <td style={{ padding: '0.75rem', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontWeight: '500' }}>{employee.school}</div>
+                          <div style={{ fontSize: '0.875rem', color: '#6b7280' }}>{employee.department}</div>
+                        </td>
+                        <td style={{ padding: '0.75rem', whiteSpace: 'nowrap' }}>{employee.designation}</td>
+                        <td style={{ padding: '0.75rem', whiteSpace: 'nowrap' }}>{employee.employeeId}</td>
+                        <td style={{ padding: '0.75rem' }}>
+                          {getStatusBadge(employee.status)}
+                        </td>
+                        <td style={{ padding: '0.75rem' }}>
+                          <button
+                            style={{
+                              padding: '0.5rem 1rem',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '0.375rem',
+                              backgroundColor: 'white',
+                              cursor: 'pointer',
+                              fontSize: '0.875rem',
+                              fontWeight: '500',
+                              color: '#374151',
+                              whiteSpace: 'nowrap'
+                            }}
+                          >
                             Continue
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                          </button>
+                        </td>
+                      </tr>
+                                       ))}
+                  </tbody>
+                </table>
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+            </div>
+          </div>
+        </CustomTabsContent>
 
-        {/* Completed Tab */}
-        <TabsContent value="completed" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Completed Onboardings</CardTitle>
-              <CardDescription>Successfully onboarded employees</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table className="min-w-[800px] md:min-w-full">
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="whitespace-nowrap">Name</TableHead>
-                      <TableHead className="whitespace-nowrap">School/Dept</TableHead>
-                      <TableHead className="whitespace-nowrap">Designation</TableHead>
-                      <TableHead className="whitespace-nowrap">Employee ID</TableHead>
-                      <TableHead className="whitespace-nowrap">Email</TableHead>
-                      <TableHead className="whitespace-nowrap">Joining Date</TableHead>
-                      <TableHead className="whitespace-nowrap">Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {recentOnboardings.filter(emp => emp.status === 'Completed').map((employee) => (
-                      <TableRow key={employee.id}>
-                        <TableCell className="font-medium whitespace-nowrap">{employee.name}</TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          <div className="font-medium">{employee.school}</div>
-                          <div className="text-sm text-gray-500">{employee.department}</div>
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">{employee.designation}</TableCell>
-                        <TableCell className="whitespace-nowrap">{employee.employeeId}</TableCell>
-                        <TableCell className="whitespace-nowrap">{employee.email}</TableCell>
-                        <TableCell className="whitespace-nowrap">{employee.joiningDate}</TableCell>
-                        <TableCell>
-                          <Badge className="bg-green-100 text-green-800">
-                            <CheckCircle className="w-3 h-3 mr-1" />
-                            {employee.status}
-                          </Badge>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+        <CustomTabsContent value="completed">
+          <div style={{ marginTop: '1.5rem' }}>
+            <div style={{ backgroundColor: 'white', borderRadius: '0.5rem', boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)', padding: '1.5rem' }}>
+              <div style={{ borderBottom: '1px solid #e5e7eb', paddingBottom: '1rem', marginBottom: '1.5rem' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#1a202c' }}>Completed Onboardings</h3>
+                <p style={{ color: '#4a5568' }}>Successfully onboarded employees</p>
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '800px' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid #e5e7eb' }}>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Name</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>School/Dept</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Designation</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Employee ID</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Email</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Joining Date</th>
+                      <th style={{ padding: '0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#6b7280', whiteSpace: 'nowrap' }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentOnboardings.filter(emp => emp.status === 'Completed').map((employee) => (
+                      <tr key={employee.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
+                        <td style={{ padding: '0.75rem', fontWeight: '500', whiteSpace: 'nowrap' }}>{employee.name}</td>
+                        <td style={{ padding: '0.75rem', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontWeight: '500' }}>{employee.school}</div>
+                          <div style={{ fontSize: '0.875rem', color: '#6b7280' }}>{employee.department}</div>
+                        </td>
+                        <td style={{ padding: '0.75rem', whiteSpace: 'nowrap' }}>{employee.designation}</td>
+                        <td style={{ padding: '0.75rem', whiteSpace: 'nowrap' }}>{employee.employeeId}</td>
+                        <td style={{ padding: '0.75rem', whiteSpace: 'nowrap' }}>{employee.email}</td>
+                        <td style={{ padding: '0.75rem', whiteSpace: 'nowrap' }}>{employee.joiningDate}</td>
+                        <td style={{ padding: '0.75rem' }}>
+                          {getStatusBadge(employee.status)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </CustomTabsContent>
+      </CustomTabs>
     </div>
   );
 };

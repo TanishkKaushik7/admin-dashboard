@@ -1,16 +1,4 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Badge } from '../components/ui/badge';
-import { Button } from '../components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '../components/ui/table';
 import {
   GraduationCap,
   Users,
@@ -21,7 +9,346 @@ import {
   Clock,
   CheckCircle
 } from 'lucide-react';
-import { GBU_SCHOOLS } from '../data/gbuMasterData';
+
+// --- Internal UI Components (Replicated Basic Functionality & Styling) ---
+
+// Card Component
+const Card = ({ children, className }) => (
+  <div className={`rounded-lg border bg-card text-card-foreground shadow-sm ${className}`}>
+    {children}
+  </div>
+);
+
+const CardHeader = ({ children, className }) => (
+  <div className={`flex flex-col space-y-1.5 p-4 sm:p-6 ${className}`}>
+    {children}
+  </div>
+);
+
+const CardTitle = ({ children, className }) => (
+  <h3 className={`text-xl font-semibold leading-none tracking-tight ${className}`}>
+    {children}
+  </h3>
+);
+
+const CardDescription = ({ children, className }) => (
+  <p className={`text-sm text-muted-foreground ${className}`}>
+    {children}
+  </p>
+);
+
+const CardContent = ({ children, className }) => (
+  <div className={`p-4 pt-0 sm:p-6 sm:pt-0 ${className}`}>
+    {children}
+  </div>
+);
+
+// Button Component
+const Button = ({ children, className, variant = 'default', size = 'default', onClick, disabled }) => {
+  let baseClasses = 'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
+  let variantClasses = '';
+  let sizeClasses = '';
+
+  switch (variant) {
+    case 'default':
+      variantClasses = 'bg-blue-600 text-white hover:bg-blue-700';
+      break;
+    case 'destructive':
+      variantClasses = 'bg-red-600 text-white hover:bg-red-700';
+      break;
+    case 'outline':
+      variantClasses = 'border border-gray-300 bg-white hover:bg-gray-100 hover:text-gray-900';
+      break;
+    case 'secondary':
+      variantClasses = 'bg-gray-200 text-gray-900 hover:bg-gray-300';
+      break;
+    case 'ghost':
+      variantClasses = 'hover:bg-gray-100 hover:text-gray-900';
+      break;
+    case 'link':
+      variantClasses = 'text-blue-600 underline-offset-4 hover:underline';
+      break;
+    default:
+      variantClasses = 'bg-blue-600 text-white hover:bg-blue-700';
+  }
+
+  switch (size) {
+    case 'default':
+      sizeClasses = 'h-10 px-4 py-2';
+      break;
+    case 'sm':
+      sizeClasses = 'h-9 rounded-md px-3';
+      break;
+    case 'lg':
+      sizeClasses = 'h-11 rounded-md px-8';
+      break;
+    case 'icon':
+      sizeClasses = 'h-10 w-10';
+      break;
+    default:
+      sizeClasses = 'h-10 px-4 py-2';
+  }
+
+  return (
+    <button className={`${baseClasses} ${variantClasses} ${sizeClasses} ${className}`} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+};
+
+// Input Component (Included for completeness, though not explicitly used in this specific SchoolDashboard snippet)
+const Input = ({ className, type = 'text', placeholder, value, onChange }) => (
+  <input
+    type={type}
+    className={`flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+    placeholder={placeholder}
+    value={value}
+    onChange={onChange}
+  />
+);
+
+// Badge Component
+const Badge = ({ children, className, variant = 'default' }) => {
+  let baseClasses = 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2';
+  let variantClasses = '';
+
+  switch (variant) {
+    case 'default':
+      variantClasses = 'border-transparent bg-blue-500 text-white hover:bg-blue-600';
+      break;
+    case 'secondary':
+      variantClasses = 'border-transparent bg-gray-200 text-gray-800 hover:bg-gray-300';
+      break;
+    case 'destructive':
+      variantClasses = 'border-transparent bg-red-500 text-white hover:bg-red-600';
+      break;
+    case 'outline':
+      variantClasses = 'text-gray-800 border-gray-300';
+      break;
+    default:
+      variantClasses = 'border-transparent bg-blue-500 text-white hover:bg-blue-600';
+  }
+
+  return (
+    <div className={`${baseClasses} ${variantClasses} ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+// Tabs Components
+const Tabs = ({ defaultValue, children, className }) => {
+  const [activeTab, setActiveTab] = useState(defaultValue);
+  return (
+    <div className={className}>
+      {React.Children.map(children, child => {
+        if (child.type === TabsList) {
+          return React.cloneElement(child, { activeTab, setActiveTab });
+        }
+        if (child.type === TabsContent) {
+          return React.cloneElement(child, { activeTab });
+        }
+        return child;
+      })}
+    </div>
+  );
+};
+
+const TabsList = ({ children, className, activeTab, setActiveTab }) => (
+  <div className={`flex items-center justify-center rounded-md bg-muted p-1 text-muted-foreground ${className}`}>
+    {React.Children.map(children, child =>
+      // Ensure that child.props.value exists before accessing it
+      child && child.props && child.props.value !== undefined
+        ? React.cloneElement(child, {
+            isActive: child.props.value === activeTab,
+            onClick: () => setActiveTab(child.props.value),
+          })
+        : child // Render child as is if it doesn't have a value prop (e.g., a non-TabsTrigger element)
+    )}
+  </div>
+);
+
+const TabsTrigger = ({ value, children, className, isActive, onClick }) => (
+  <button
+    className={`inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${
+      isActive ? 'bg-background text-foreground shadow-sm' : 'hover:bg-muted hover:text-foreground'
+    } ${className}`}
+    onClick={onClick}
+  >
+    {children}
+  </button>
+);
+
+const TabsContent = ({ value, children, activeTab, className }) => (
+  <div
+    className={`${value === activeTab ? 'block' : 'hidden'} mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${className}`}
+  >
+    {children}
+  </div>
+);
+
+// Table Components
+const Table = ({ children, className }) => (
+  <table className={`w-full caption-bottom text-sm ${className}`}>
+    {children}
+  </table>
+);
+
+const TableHeader = ({ children, className }) => (
+  <thead className={`[&_tr]:border-b ${className}`}>
+    {children}
+  </thead>
+);
+
+const TableBody = ({ children, className }) => (
+  <tbody className={`[&_tr:last-child]:border-0 ${className}`}>
+    {children}
+  </tbody>
+);
+
+const TableRow = ({ children, className }) => (
+  <tr className={`border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted ${className}`}>
+    {children}
+  </tr>
+);
+
+const TableHead = ({ children, className }) => (
+  <th className={`h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 ${className}`}>
+    {children}
+  </th>
+);
+
+const TableCell = ({ children, className }) => (
+  <td className={`p-4 align-middle [&:has([role=checkbox])]:pr-0 ${className}`}>
+    {children}
+  </td>
+);
+
+// --- Master Data (Mocked based on usage in provided files) ---
+const GBU_SCHOOLS = [
+  {
+    id: 'SoICT',
+    code: 'SoICT',
+    name: 'School of Information & Communication Technology',
+    dean: 'Dr. J. Singh',
+    establishedYear: 2002,
+    totalFaculty: 150,
+    totalStudents: 3500,
+    departments: [
+      { name: 'Computer Science & Engineering', programs: ['B.Tech CSE', 'M.Tech CSE', 'Ph.D CSE'] },
+      { name: 'Information Technology', programs: ['B.Tech IT', 'M.Tech IT'] },
+      { name: 'Electronics & Communication Engineering', programs: ['B.Tech ECE', 'M.Tech ECE'] },
+    ],
+  },
+  {
+    id: 'SoE',
+    code: 'SoE',
+    name: 'School of Engineering',
+    dean: 'Prof. A. Kumar',
+    establishedYear: 2005,
+    totalFaculty: 120,
+    totalStudents: 2800,
+    departments: [
+      { name: 'Civil Engineering', programs: ['B.Tech Civil', 'M.Tech Civil'] },
+      { name: 'Mechanical Engineering', programs: ['B.Tech Mech', 'M.Tech Mech'] },
+      { name: 'Electrical Engineering', programs: ['B.Tech Elect', 'M.Tech Elect'] },
+    ],
+  },
+  {
+    id: 'SoM',
+    code: 'SoM',
+    name: 'School of Management',
+    dean: 'Dr. S. Verma',
+    establishedYear: 2008,
+    totalFaculty: 80,
+    totalStudents: 1800,
+    departments: [
+      { name: 'Business Administration', programs: ['MBA', 'BBA'] },
+      { name: 'Commerce', programs: ['B.Com (Hons)'] },
+    ],
+  },
+  {
+    id: 'SoHSS',
+    code: 'SoHSS',
+    name: 'School of Humanities & Social Sciences',
+    dean: 'Dr. K. Devi',
+    establishedYear: 2003,
+    totalFaculty: 90,
+    totalStudents: 2200,
+    departments: [
+      { name: 'Psychology', programs: ['B.A. Psychology', 'M.A. Psychology'] },
+      { name: 'Sociology', programs: ['B.A. Sociology', 'M.A. Sociology'] },
+      { name: 'English', programs: ['B.A. English', 'M.A. English'] },
+    ],
+  },
+  {
+    id: 'SoBSC',
+    code: 'SoBSC',
+    name: 'School of Biotechnology',
+    dean: 'Prof. R. Singh',
+    establishedYear: 2010,
+    totalFaculty: 60,
+    totalStudents: 1500,
+    departments: [
+      { name: 'Biotechnology', programs: ['B.Tech Biotech', 'M.Tech Biotech'] },
+      { name: 'Food Technology', programs: ['B.Tech Food Tech'] },
+    ],
+  },
+  {
+    id: 'SoBT',
+    code: 'SoBT',
+    name: 'School of Buddhist Studies & Civilization',
+    dean: 'Prof. L. Sharma',
+    establishedYear: 2004,
+    totalFaculty: 40,
+    totalStudents: 800,
+    departments: [
+      { name: 'Buddhist Studies', programs: ['M.A. Buddhist Studies', 'Ph.D Buddhist Studies'] },
+    ],
+  },
+  {
+    id: 'SoLJG',
+    code: 'SoLJG',
+    name: 'School of Law, Justice and Governance',
+    dean: 'Dr. P. Gupta',
+    establishedYear: 2009,
+    totalFaculty: 70,
+    totalStudents: 1600,
+    departments: [
+      { name: 'Law', programs: ['LL.B', 'LL.M'] },
+      { name: 'Governance', programs: ['M.A. Governance'] },
+    ],
+  },
+  {
+    id: 'SoVSAS',
+    code: 'SoVSAS',
+    name: 'School of Vocational Studies and Applied Sciences',
+    dean: 'Dr. V. Jain',
+    establishedYear: 2012,
+    totalFaculty: 50,
+    totalStudents: 1200,
+    departments: [
+      { name: 'Vocational Studies', programs: ['B.Voc', 'M.Voc'] },
+      { name: 'Applied Sciences', programs: ['B.Sc. Applied Physics', 'B.Sc. Applied Chemistry'] },
+    ],
+  },
+  {
+    id: 'SoET',
+    code: 'SoET',
+    name: 'School of Engineering & Technology',
+    dean: 'Dr. A. Verma',
+    establishedYear: 2015,
+    totalFaculty: 100,
+    totalStudents: 2000,
+    departments: [
+      { name: 'Computer Science', programs: ['B.Tech CS'] },
+      { name: 'Electronics', programs: ['B.Tech Electronics'] },
+    ],
+  },
+];
+
+
+// --- SchoolDashboard Component ---
 
 const SchoolDashboard = () => {
   const [selectedSchool, setSelectedSchool] = useState(GBU_SCHOOLS[0]);

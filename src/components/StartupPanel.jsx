@@ -1,9 +1,132 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Badge } from '../components/ui/badge';
-import { Input } from '../components/ui/input';
 import { Rocket, TrendingUp, DollarSign, Users } from 'lucide-react';
+
+// --- Internal UI Components (Replicated Basic Functionality & Styling) ---
+
+// Card Component
+const Card = ({ children, className }) => (
+  <div className={`rounded-lg border border-gray-200 bg-card text-card-foreground shadow-sm ${className}`}>
+    {children}
+  </div>
+);
+
+const CardHeader = ({ children, className }) => (
+  <div className={`flex flex-col space-y-1.5 p-4 sm:p-6 ${className}`}>
+    {children}
+  </div>
+);
+
+const CardTitle = ({ children, className }) => (
+  <h3 className={`text-xl font-semibold leading-none tracking-tight ${className}`}>
+    {children}
+  </h3>
+);
+
+const CardDescription = ({ children, className }) => (
+  <p className={`text-sm text-muted-foreground ${className}`}>
+    {children}
+  </p>
+);
+
+const CardContent = ({ children, className }) => (
+  <div className={`p-4 pt-0 sm:p-6 sm:pt-0 ${className}`}>
+    {children}
+  </div>
+);
+
+// Button Component
+const Button = ({ children, className, variant = 'default', size = 'default', onClick, disabled }) => {
+  let baseClasses = 'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
+  let variantClasses = '';
+  let sizeClasses = '';
+
+  switch (variant) {
+    case 'default':
+      variantClasses = 'bg-blue-600 text-white hover:bg-blue-700';
+      break;
+    case 'destructive':
+      variantClasses = 'bg-red-600 text-white hover:bg-red-700';
+      break;
+    case 'outline':
+      variantClasses = 'border border-gray-300 bg-white hover:bg-gray-100 hover:text-gray-900';
+      break;
+    case 'secondary':
+      variantClasses = 'bg-gray-200 text-gray-900 hover:bg-gray-300';
+      break;
+    case 'ghost':
+      variantClasses = 'hover:bg-gray-100 hover:text-gray-900';
+      break;
+    case 'link':
+      variantClasses = 'text-blue-600 underline-offset-4 hover:underline';
+      break;
+    default:
+      variantClasses = 'bg-blue-600 text-white hover:bg-blue-700';
+  }
+
+  switch (size) {
+    case 'default':
+      sizeClasses = 'h-10 px-4 py-2';
+      break;
+    case 'sm':
+      sizeClasses = 'h-9 rounded-md px-3';
+      break;
+    case 'lg':
+      sizeClasses = 'h-11 rounded-md px-8';
+      break;
+    case 'icon':
+      sizeClasses = 'h-10 w-10';
+      break;
+    default:
+      sizeClasses = 'h-10 px-4 py-2';
+  }
+
+  return (
+    <button className={`${baseClasses} ${variantClasses} ${sizeClasses} ${className}`} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+};
+
+// Input Component
+const Input = ({ className, type = 'text', placeholder, value, onChange }) => (
+  <input
+    type={type}
+    className={`flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+    placeholder={placeholder}
+    value={value}
+    onChange={onChange}
+  />
+);
+
+// Badge Component
+const Badge = ({ children, className, variant = 'default' }) => {
+  let baseClasses = 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2';
+  let variantClasses = '';
+
+  switch (variant) {
+    case 'default':
+      variantClasses = 'border-transparent bg-blue-500 text-white hover:bg-blue-600';
+      break;
+    case 'secondary':
+      variantClasses = 'border-transparent bg-gray-200 text-gray-800 hover:bg-gray-300';
+      break;
+    case 'destructive':
+      variantClasses = 'border-transparent bg-red-500 text-white hover:bg-red-600';
+      break;
+    case 'outline':
+      variantClasses = 'text-gray-800 border-gray-300';
+      break;
+    default:
+      variantClasses = 'border-transparent bg-blue-500 text-white hover:bg-blue-600';
+  }
+
+  return (
+    <div className={`${baseClasses} ${variantClasses} ${className}`}>
+      {children}
+    </div>
+  );
+};
+
 
 const StartupPanel = () => {
   const startups = [

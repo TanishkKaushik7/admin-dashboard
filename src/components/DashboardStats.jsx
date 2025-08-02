@@ -1,6 +1,4 @@
 import React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Badge } from '../components/ui/badge';
 import {
   Users,
   GraduationCap,
@@ -12,6 +10,82 @@ import {
   XCircle
 } from 'lucide-react';
 
+// --- Integrated Card Components ---
+const Card = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={`rounded-lg border bg-card text-card-foreground shadow-sm ${className}`}
+    {...props}
+  />
+));
+Card.displayName = "Card";
+
+const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={`flex flex-col space-y-1.5 p-6 ${className}`}
+    {...props}
+  />
+));
+CardHeader.displayName = "CardHeader";
+
+const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
+  <h3
+    ref={ref}
+    className={`text-2xl font-semibold leading-none tracking-tight ${className}`}
+    {...props}
+  />
+));
+CardTitle.displayName = "CardTitle";
+
+const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
+  <p
+    ref={ref}
+    className={`text-sm text-muted-foreground ${className}`}
+    {...props}
+  />
+));
+CardDescription.displayName = "CardDescription";
+
+const CardContent = React.forwardRef(({ className, ...props }, ref) => (
+  <div ref={ref} className={`p-6 pt-0 ${className}`} {...props} />
+));
+CardContent.displayName = "CardContent";
+
+// --- Integrated Badge Component ---
+const Badge = React.forwardRef(({ className, variant = "default", ...props }, ref) => {
+  let baseClasses = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
+  let variantClasses = "";
+
+  switch (variant) {
+    case "default":
+      variantClasses = "border-transparent bg-primary text-primary-foreground hover:bg-primary/80";
+      break;
+    case "secondary":
+      variantClasses = "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80";
+      break;
+    case "destructive":
+      variantClasses = "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80";
+      break;
+    case "outline":
+      variantClasses = "text-foreground";
+      break;
+    default:
+      variantClasses = "border-transparent bg-primary text-primary-foreground hover:bg-primary/80";
+  }
+
+  return (
+    <div
+      ref={ref}
+      className={`${baseClasses} ${variantClasses} ${className}`}
+      {...props}
+    />
+  );
+});
+Badge.displayName = "Badge";
+
+
+// --- Original DashboardStats Component ---
 const DashboardStats = () => {
   const stats = [
     {
@@ -144,4 +218,5 @@ const DashboardStats = () => {
     </div>
   );
 };
+
 export default DashboardStats;

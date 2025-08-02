@@ -1,17 +1,4 @@
-import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Badge } from '../components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '../components/ui/table';
+import React, { useState, createContext, useContext } from 'react';
 import {
   GraduationCap,
   Upload,
@@ -25,6 +12,174 @@ import {
   Bus,
   CreditCard
 } from 'lucide-react';
+
+// --- Internal UI Components (Replicated Basic Functionality & Styling) ---
+
+// Card Component
+const Card = ({ children, className }) => (
+  <div className={`rounded-lg border border-gray-200 bg-card text-card-foreground shadow-sm ${className}`}>
+    {children}
+  </div>
+);
+
+const CardHeader = ({ children, className }) => (
+  <div className={`flex flex-col space-y-1.5 p-4 sm:p-6 ${className}`}>
+    {children}
+  </div>
+);
+
+const CardTitle = ({ children, className }) => (
+  <h3 className={`text-xl font-semibold leading-none tracking-tight ${className}`}>
+    {children}
+  </h3>
+);
+
+const CardDescription = ({ children, className }) => (
+  <p className={`text-sm text-muted-foreground ${className}`}>
+    {children}
+  </p>
+);
+
+const CardContent = ({ children, className }) => (
+  <div className={`p-4 pt-0 sm:p-6 sm:pt-0 ${className}`}>
+    {children}
+  </div>
+);
+
+// Button Component
+const Button = ({ children, className, variant = 'default', size = 'default', ...props }) => {
+  const baseStyles = "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
+  
+  const variantStyles = {
+    default: "bg-primary text-primary-foreground hover:bg-primary/90",
+    destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+    outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+    secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+    ghost: "hover:bg-accent hover:text-accent-foreground",
+    link: "text-primary underline-offset-4 hover:underline",
+  };
+
+  const sizeStyles = {
+    default: "h-10 px-4 py-2",
+    sm: "h-9 rounded-md px-3",
+    lg: "h-11 rounded-md px-8",
+    icon: "h-10 w-10",
+  };
+
+  return (
+    <button className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`} {...props}>
+      {children}
+    </button>
+  );
+};
+
+// Input Component
+const Input = ({ className, type, ...props }) => {
+  return (
+    <input
+      type={type}
+      className={`flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      {...props}
+    />
+  );
+};
+
+// Badge Component
+const Badge = ({ children, className, variant = 'default' }) => {
+  const baseStyles = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
+  
+  const variantStyles = {
+    default: "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
+    secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+    destructive: "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
+    outline: "text-foreground",
+  };
+
+  return (
+    <div className={`${baseStyles} ${variantStyles[variant]} ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+
+// Tabs Components
+const TabsContext = createContext(null);
+
+const Tabs = ({ defaultValue, children, className }) => {
+  const [activeTab, setActiveTab] = useState(defaultValue);
+  return (
+    <TabsContext.Provider value={{ activeTab, setActiveTab }}>
+      <div className={className}>
+        {children}
+      </div>
+    </TabsContext.Provider>
+  );
+};
+
+const TabsList = ({ children, className }) => (
+  <div className={`inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground ${className}`}>
+    {children}
+  </div>
+);
+
+const TabsTrigger = ({ value, children, className }) => {
+  const { activeTab, setActiveTab } = useContext(TabsContext);
+  const isActive = activeTab === value;
+  return (
+    <button
+      className={`inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm ${
+        isActive ? 'bg-background text-foreground shadow-sm' : ''
+      } ${className}`}
+      onClick={() => setActiveTab(value)}
+    >
+      {children}
+    </button>
+  );
+};
+
+const TabsContent = ({ value, children, className }) => {
+  const { activeTab } = useContext(TabsContext);
+  return activeTab === value ? <div className={className}>{children}</div> : null;
+};
+
+// Table Components
+const Table = ({ children, className }) => (
+  <table className={`w-full caption-bottom text-sm ${className}`}>
+    {children}
+  </table>
+);
+
+const TableHeader = ({ children, className }) => (
+  <thead className={`[&_tr]:border-b ${className}`}>
+    {children}
+  </thead>
+);
+
+const TableBody = ({ children, className }) => (
+  <tbody className={`[&_tr:last-child]:border-0 ${className}`}>
+    {children}
+  </tbody>
+);
+
+const TableRow = ({ children, className }) => (
+  <tr className={`border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted ${className}`}>
+    {children}
+  </tr>
+);
+
+const TableHead = ({ children, className }) => (
+  <th className={`h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 ${className}`}>
+    {children}
+  </th>
+);
+
+const TableCell = ({ children, className }) => (
+  <td className={`p-4 align-middle [&:has([role=checkbox])]:pr-0 ${className}`}>
+    {children}
+  </td>
+);
+
 
 const StudentOnboarding = () => {
   const [selectedSchool, setSelectedSchool] = useState('');
@@ -203,25 +358,44 @@ const StudentOnboarding = () => {
       </div>
 
       {/* Main Tabs */}
-      <Tabs defaultValue="new-admission" className="space-y-6">
-        <div className="relative">
-          <TabsList className="w-full overflow-x-auto pb-2">
-            <div className="flex space-x-4 min-w-max">
-              <TabsTrigger value="new-admission" className="px-4 py-2 whitespace-nowrap">
-                New Admission
-              </TabsTrigger>
-              <TabsTrigger value="in-progress" className="px-4 py-2 whitespace-nowrap">
-                In Progress
-              </TabsTrigger>
-              <TabsTrigger value="completed" className="px-4 py-2 whitespace-nowrap">
-                Completed
-              </TabsTrigger>
-              <TabsTrigger value="services" className="px-4 py-2 whitespace-nowrap">
-                Services
-              </TabsTrigger>
-            </div>
-          </TabsList>
-        </div>
+     <Tabs defaultValue="new-admission" className="space-y-6">
+  <div className="relative">
+    {/* Mobile View (scrollable) */}
+    <div className="block md:hidden overflow-x-auto">
+      <TabsList className="inline-flex gap-2 min-w-max pb-2">
+        <TabsTrigger value="new-admission" className="flex items-center justify-center py-2 text-xs whitespace-nowrap">
+          New Admission
+        </TabsTrigger>
+        <TabsTrigger value="in-progress" className="flex items-center justify-center py-2 text-xs whitespace-nowrap">
+          In Progress
+        </TabsTrigger>
+        <TabsTrigger value="completed" className="flex items-center justify-center py-2 text-xs whitespace-nowrap">
+          Completed
+        </TabsTrigger>
+        <TabsTrigger value="services" className="flex items-center justify-center py-2 text-xs whitespace-nowrap">
+          Services
+        </TabsTrigger>
+      </TabsList>
+    </div>
+
+    {/* Desktop View (grid layout) */}
+    <div className="hidden md:flex items-center justify-center">
+      <TabsList className="grid grid-cols-4 gap-4 pb-2">
+        <TabsTrigger value="new-admission" className="flex items-center justify-center py-2 px-18 text-base whitespace-nowrap">
+          New Admission
+        </TabsTrigger>
+        <TabsTrigger value="in-progress" className="flex items-center justify-center py-2 px-18 text-base whitespace-nowrap">
+          In Progress
+        </TabsTrigger>
+        <TabsTrigger value="completed" className="flex items-center justify-center py-2 px-18 text-base whitespace-nowrap">
+          Completed
+        </TabsTrigger>
+        <TabsTrigger value="services" className="flex items-center justify-center py-2 px-18 text-base whitespace-nowrap">
+          Services
+        </TabsTrigger>
+      </TabsList>
+    </div>
+  </div>
 
         {/* New Admission Tab */}
         <TabsContent value="new-admission" className="space-y-6">

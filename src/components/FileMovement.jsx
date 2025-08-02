@@ -1,11 +1,4 @@
-
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Badge } from '../components/ui/badge';
-import { Input } from '../components/ui/input';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { 
   FolderOpen, 
   Send, 
@@ -26,6 +19,240 @@ import {
   Menu,
   X
 } from 'lucide-react';
+
+// --- Integrated Card Components ---
+const Card = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={`rounded-lg border border-gray-200 bg-card text-card-foreground shadow-sm ${className}`}
+    {...props}
+  />
+));
+Card.displayName = "Card";
+
+const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={`flex flex-col space-y-1.5 p-6 ${className}`}
+    {...props}
+  />
+));
+CardHeader.displayName = "CardHeader";
+
+const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
+  <h3
+    ref={ref}
+    className={`text-2xl font-semibold leading-none tracking-tight ${className}`}
+    {...props}
+  />
+));
+CardTitle.displayName = "CardTitle";
+
+const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
+  <p
+    ref={ref}
+    className={`text-sm text-muted-foreground ${className}`}
+    {...props}
+  />
+));
+CardDescription.displayName = "CardDescription";
+
+const CardContent = React.forwardRef(({ className, ...props }, ref) => (
+  <div ref={ref} className={`p-6 pt-0 ${className}`} {...props} />
+));
+CardContent.displayName = "CardContent";
+
+// --- Integrated Button Component ---
+const Button = React.forwardRef(({ className, variant = "default", size = "default", asChild = false, ...props }, ref) => {
+  const Comp = asChild ? "span" : "button";
+  let baseClasses = "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
+  let variantClasses = "";
+  let sizeClasses = "";
+
+  switch (variant) {
+    case "default":
+      variantClasses = "bg-primary text-primary-foreground hover:bg-primary/90";
+      break;
+    case "destructive":
+      variantClasses = "bg-destructive text-destructive-foreground hover:bg-destructive/90";
+      break;
+    case "outline":
+      variantClasses = "border border-input bg-background hover:bg-accent hover:text-accent-foreground";
+      break;
+    case "secondary":
+      variantClasses = "bg-secondary text-secondary-foreground hover:bg-secondary/80";
+      break;
+    case "ghost":
+      variantClasses = "hover:bg-accent hover:text-accent-foreground";
+      break;
+    case "link":
+      variantClasses = "text-primary underline-offset-4 hover:underline";
+      break;
+    default:
+      variantClasses = "bg-primary text-primary-foreground hover:bg-primary/90";
+  }
+
+  switch (size) {
+    case "default":
+      sizeClasses = "h-10 px-4 py-2";
+      break;
+    case "sm":
+      sizeClasses = "h-9 rounded-md px-3";
+      break;
+    case "lg":
+      sizeClasses = "h-11 rounded-md px-8";
+      break;
+    case "icon":
+      sizeClasses = "h-10 w-10";
+      break;
+    default:
+      sizeClasses = "h-10 px-4 py-2";
+  }
+
+  return (
+    <Comp
+      className={`${baseClasses} ${variantClasses} ${sizeClasses} ${className}`}
+      ref={ref}
+      {...props}
+    />
+  );
+});
+Button.displayName = "Button";
+
+// --- Integrated Badge Component ---
+const Badge = React.forwardRef(({ className, variant = "default", ...props }, ref) => {
+  let baseClasses = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
+  let variantClasses = "";
+
+  switch (variant) {
+    case "default":
+      variantClasses = "border-transparent bg-primary text-primary-foreground hover:bg-primary/80";
+      break;
+    case "secondary":
+      variantClasses = "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80";
+      break;
+    case "destructive":
+      variantClasses = "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80";
+      break;
+    case "outline":
+      variantClasses = "text-foreground";
+      break;
+    default:
+      variantClasses = "border-transparent bg-primary text-primary-foreground hover:bg-primary/80";
+  }
+
+  return (
+    <div
+      ref={ref}
+      className={`${baseClasses} ${variantClasses} ${className}`}
+      {...props}
+    />
+  );
+});
+Badge.displayName = "Badge";
+
+// --- Integrated Input Component ---
+const Input = React.forwardRef(({ className, type, ...props }, ref) => {
+  return (
+    <input
+      type={type}
+      className={`flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      ref={ref}
+      {...props}
+    />
+  );
+});
+Input.displayName = "Input";
+
+// --- Integrated Tabs Components ---
+const Tabs = ({ className, ...props }) => (
+  <div className={`flex flex-col ${className}`} {...props} />
+);
+Tabs.displayName = "Tabs";
+
+const TabsList = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={`inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground ${className}`}
+    {...props}
+  />
+));
+TabsList.displayName = "TabsList";
+
+const TabsTrigger = React.forwardRef(({ className, ...props }, ref) => (
+  <button
+    ref={ref}
+    className={`inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm ${className}`}
+    {...props}
+  />
+));
+TabsTrigger.displayName = "TabsTrigger";
+
+const TabsContent = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={`mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${className}`}
+    {...props}
+  />
+));
+TabsContent.displayName = "TabsContent";
+
+// --- Integrated Select Components ---
+const Select = ({ ...props }) => <div {...props} />;
+
+const SelectTrigger = React.forwardRef(({ className, children, ...props }, ref) => (
+  <button
+    ref={ref}
+    className={`flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 ${className}`}
+    {...props}
+  >
+    {children}
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4 opacity-50"
+    >
+      <polyline points="6 9 12 15 18 9"></polyline>
+    </svg>
+  </button>
+));
+SelectTrigger.displayName = "SelectTrigger";
+
+const SelectValue = ({ className, ...props }) => (
+  <span className={className} {...props} />
+);
+SelectValue.displayName = "SelectValue";
+
+const SelectContent = React.forwardRef(({ className, children, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={`relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ${className}`}
+    {...props}
+  >
+    <div className="p-1">{children}</div>
+  </div>
+));
+SelectContent.displayName = "SelectContent";
+
+const SelectItem = React.forwardRef(({ className, children, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={`relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 ${className}`}
+    {...props}
+  >
+    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+      {/* Check icon or similar for selected item */}
+    </span>
+    {children}
+  </div>
+));
+SelectItem.displayName = "SelectItem";
+
 
 const FileMovement = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -769,19 +996,21 @@ const FileMovement = () => {
                           <div className="flex flex-wrap items-center gap-2 mb-2">
                             <Shield className="h-4 w-4 text-red-500 flex-shrink-0" />
                             <span className="font-bold">{file.fileNumber}</span>
-                            <Badge variant="outline" className="text-xs">Confidential</Badge>
+                            <Badge variant="secondary" className="text-xs">Confidential</Badge>
                           </div>
                           <h3 className="font-medium text-gray-900 mb-1 text-sm sm:text-base">{file.subject}</h3>
                           <p className="text-sm text-gray-600">
-                            Access Level: Registrar Only
+                            Initiated by: {file.initiatedBy} | Current Handler: {file.currentHandler}
                           </p>
                         </div>
                         <div className="flex flex-row sm:flex-col gap-2">
                           <Button size="sm" variant="outline" className="flex-1 sm:flex-none">
-                            Request Access
+                            <Eye className="h-4 w-4 mr-1" />
+                            View Details
                           </Button>
                           <Button size="sm" className="flex-1 sm:flex-none">
-                            View with OTP
+                            <Send className="h-4 w-4 mr-1" />
+                            Grant Access
                           </Button>
                         </div>
                       </div>
@@ -798,29 +1027,36 @@ const FileMovement = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Activity className="h-5 w-5" />
-                  Audit Trail
+                  File Audit Trail
                 </CardTitle>
                 <CardDescription>
-                  Complete file movement history and action logs
+                  Detailed history of all actions performed on files
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {auditTrail.map((entry, index) => (
-                    <div key={index} className="flex items-start gap-4 p-4 bg-white rounded-lg shadow-sm">
-                      <div className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className="font-medium">{entry.fileNumber}</span>
-                          <Badge variant="outline" className="text-xs">{entry.action}</Badge>
-                        </div>
-                        <p className="text-sm text-gray-600 mb-1">{entry.remarks}</p>
-                        <div className="text-xs text-gray-500">
-                          By {entry.user} on {entry.timestamp}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">File No.</th>
+                        <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                        <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                        <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
+                        <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Remarks</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {auditTrail.map((entry, index) => (
+                        <tr key={index}>
+                          <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{entry.fileNumber}</td>
+                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{entry.action}</td>
+                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{entry.user}</td>
+                          <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{entry.timestamp}</td>
+                          <td className="px-3 py-2 text-sm text-gray-500">{entry.remarks}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </CardContent>
             </Card>
@@ -828,57 +1064,47 @@ const FileMovement = () => {
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="shadow-md">
-                <CardHeader>
-                  <CardTitle className="text-lg">Average Completion Time by Department</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {departmentData.map((dept) => (
-                      <div key={dept.department} className="flex items-center justify-between gap-4">
-                        <span className="font-medium min-w-0 flex-shrink-0">{dept.department}</span>
-                        <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <div className="w-full max-w-32 bg-gray-200 rounded-full h-2">
-                            <div 
-                              className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
-                              style={{ width: `${(dept.approved / dept.files) * 100}%` }}
-                            />
-                          </div>
-                          <span className="text-sm text-gray-600 min-w-0 flex-shrink-0">
-                            {Math.round((dept.approved / dept.files) * 100)}%
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+            <Card className="shadow-md">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <BarChart3 className="h-5 w-5" />
+                  Advanced File Analytics
+                </CardTitle>
+                <CardDescription>
+                  In-depth insights into file movement patterns and performance
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex items-center p-4 bg-blue-50 rounded-lg">
+                  <MapPin className="h-6 w-6 text-blue-600 mr-3 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm text-gray-600">Average time per file (days)</p>
+                    <p className="text-xl font-bold text-gray-900">4.2 days</p>
                   </div>
-                </CardContent>
-              </Card>
-              
-              <Card className="shadow-md">
-                <CardHeader>
-                  <CardTitle className="text-lg">File Processing Efficiency</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="text-center p-4 bg-green-50 rounded-lg">
-                        <p className="text-2xl font-bold text-green-600">2.3</p>
-                        <p className="text-sm text-gray-600">Avg. Days</p>
-                      </div>
-                      <div className="text-center p-4 bg-blue-50 rounded-lg">
-                        <p className="text-2xl font-bold text-blue-600">94%</p>
-                        <p className="text-sm text-gray-600">Success Rate</p>
-                      </div>
-                    </div>
-                    <Button className="w-full">
-                      <Download className="h-4 w-4 mr-2" />
-                      Generate Weekly Report
-                    </Button>
+                </div>
+                <div className="flex items-center p-4 bg-green-50 rounded-lg">
+                  <Users className="h-6 w-6 text-green-600 mr-3 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm text-gray-600">Most active department</p>
+                    <p className="text-xl font-bold text-gray-900">CSE Department</p>
                   </div>
-                </CardContent>
-              </Card>
-            </div>
+                </div>
+                <div className="flex items-center p-4 bg-orange-50 rounded-lg">
+                  <AlertTriangle className="h-6 w-6 text-orange-600 mr-3 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm text-gray-600">Bottleneck areas identified</p>
+                    <p className="text-xl font-bold text-gray-900">Registrar Office, Dean Academic</p>
+                  </div>
+                </div>
+                <div className="flex items-center p-4 bg-purple-50 rounded-lg">
+                  <FileText className="h-6 w-6 text-purple-600 mr-3 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm text-gray-600">Files requiring review</p>
+                    <p className="text-xl font-bold text-gray-900">18</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>

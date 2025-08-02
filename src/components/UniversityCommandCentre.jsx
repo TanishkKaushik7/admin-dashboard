@@ -1,41 +1,204 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Badge } from '../components/ui/badge';
-import { Button } from '../components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { Switch } from '../components/ui/switch';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '../components/ui/table';
-import {
-  AlertTriangle,
-  Bell,
-  Calendar,
-  CheckCircle,
-  Clock,
-  FileText,
-  TrendingUp,
-  Users,
-  GraduationCap,
-  MapPin,
-  MessageSquare,
-  BookOpen,
-  Settings,
-  Sun,
-  Moon,
-  Cake
-} from 'lucide-react';
-import { useToast } from '../hooks/use-toast';
+import { AlertTriangle, Bell, Calendar, CheckCircle, Clock, FileText, TrendingUp, Users, MapPin, MessageSquare, Cake } from 'lucide-react';
+import { useToast } from '../hooks/use-toast'; // Assuming useToast is a custom hook and doesn't need to be integrated
+
+// Re-defined UI Components (previously imported from '../components/ui/*')
+
+// Card
+const Card = ({ className, ...props }) => (
+  <div
+    className={`rounded-lg border border-gray-200 bg-card text-card-foreground shadow-sm ${className}`}
+    {...props}
+  />
+);
+Card.displayName = "Card";
+
+const CardHeader = ({ className, ...props }) => (
+  <div
+    className={`flex flex-col space-y-1.5 p-6 ${className}`}
+    {...props}
+  />
+);
+CardHeader.displayName = "CardHeader";
+
+const CardTitle = ({ className, ...props }) => (
+  <h3
+    className={`text-2xl font-semibold leading-none tracking-tight ${className}`}
+    {...props}
+  />
+);
+CardTitle.displayName = "CardTitle";
+
+const CardDescription = ({ className, ...props }) => (
+  <p
+    className={`text-sm text-muted-foreground ${className}`}
+    {...props}
+  />
+);
+CardDescription.displayName = "CardDescription";
+
+const CardContent = ({ className, ...props }) => (
+  <div className={`p-6 pt-0 ${className}`} {...props} />
+);
+CardContent.displayName = "CardContent";
+
+// Badge
+const Badge = ({
+  className,
+  variant,
+  ...props
+}) => {
+  const variants = {
+    default: "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
+    secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+    destructive: "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
+    outline: "text-foreground",
+  };
+  return (
+    <div
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${variants[variant || "default"]} ${className}`}
+      {...props}
+    />
+  );
+};
+Badge.displayName = "Badge";
+
+// Button
+const Button = ({
+  className,
+  variant,
+  size,
+  asChild = false,
+  ...props
+}) => {
+  const Comp = asChild ? "span" : "button";
+  const variants = {
+    default: "bg-primary text-primary-foreground hover:bg-primary/90",
+    destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+    outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+    secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+    ghost: "hover:bg-accent hover:text-accent-foreground",
+    link: "text-primary underline-offset-4 hover:underline",
+  };
+  const sizes = {
+    default: "h-10 px-4 py-2",
+    sm: "h-9 rounded-md px-3",
+    lg: "h-11 rounded-md px-8",
+    icon: "h-10 w-10",
+  };
+  return (
+    <Comp
+      className={`inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${variants[variant || "default"]} ${sizes[size || "default"]} ${className}`}
+      {...props}
+    />
+  );
+};
+Button.displayName = "Button";
+
+// Tabs
+const Tabs = ({ className, value, onValueChange, ...props }) => (
+  <div className={`relative ${className}`} {...props} />
+);
+Tabs.displayName = "Tabs";
+
+const TabsList = ({ className, ...props }) => (
+  <div
+    className={`inline-flex h-10 items-center justify-center rounded-md bg-muted p-5  text-muted-foreground ${className}`}
+    {...props}
+  />
+);
+TabsList.displayName = "TabsList";
+
+const TabsTrigger = ({ className, value, selectedValue, onValueChange, ...props }) => (
+  <button
+    onClick={() => onValueChange(value)}
+    data-state={selectedValue === value ? "active" : "inactive"}
+    className={`inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm ${className}`}
+    {...props}
+  />
+);
+TabsTrigger.displayName = "TabsTrigger";
+
+const TabsContent = ({ className, value, selectedValue, ...props }) => {
+  if (value !== selectedValue) return null; // Only render if this is the selected tab
+  return (
+    <div
+      className={`mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${className}`}
+      {...props}
+    />
+  );
+};
+TabsContent.displayName = "TabsContent";
+
+// Switch
+const Switch = ({ className, checked, onCheckedChange, ...props }) => (
+  <button
+    role="switch"
+    aria-checked={checked}
+    data-state={checked ? "checked" : "unchecked"}
+    onClick={() => onCheckedChange && onCheckedChange(!checked)}
+    className={`peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input ${className}`}
+    {...props}
+  >
+    <span
+      data-state={checked ? "checked" : "unchecked"}
+      className="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0"
+    />
+  </button>
+);
+Switch.displayName = "Switch";
+
+// Table
+const Table = ({ className, ...props }) => (
+  <div className="relative w-full overflow-auto">
+    <table
+      className={`w-full caption-bottom text-sm ${className}`}
+      {...props}
+    />
+  </div>
+);
+Table.displayName = "Table";
+
+const TableHeader = ({ className, ...props }) => (
+  <thead className={`[&_tr]:border-b ${className}`} {...props} />
+);
+TableHeader.displayName = "TableHeader";
+
+const TableBody = ({ className, ...props }) => (
+  <tbody className={`[&_tr:last-child]:border-0 ${className}`} {...props} />
+);
+TableBody.displayName = "TableBody";
+
+const TableRow = ({ className, ...props }) => (
+  <tr
+    className={`border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted ${className}`}
+    {...props}
+  />
+);
+TableRow.displayName = "TableRow";
+
+const TableHead = ({ className, ...props }) => (
+  <th
+    className={`h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 ${className}`}
+    {...props}
+  />
+);
+TableHead.displayName = "TableHead";
+
+const TableCell = ({ className, ...props }) => (
+  <td
+    className={`p-4 align-middle [&:has([role=checkbox])]:pr-0 ${className}`}
+    {...props}
+  />
+);
+TableCell.displayName = "TableCell";
+
 
 const UniversityCommandCentre = ({ userRole }) => {
   const [darkMode, setDarkMode] = useState(false);
   const [birthdayGreetingsEnabled, setBirthdayGreetingsEnabled] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [selectedTab, setSelectedTab] = useState('overview'); // New state for selected tab
   const { toast } = useToast();
 
   useEffect(() => {
@@ -153,15 +316,15 @@ const UniversityCommandCentre = ({ userRole }) => {
     <div className={`space-y-6 ${darkMode ? 'dark' : ''}`}>
       {/* Header with Dynamic Greeting */}
       <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg p-6 text-white shadow-lg">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold mb-2">
               {getGreeting()}, {getRoleTitle(userRole)}!
             </h1>
-            <p className="text-blue-100 text-lg">
+            <p className="text-blue-100 text-base sm:text-lg">
               Welcome to GBU University Command Centre
             </p>
-            <p className="text-blue-200 text-sm mt-1">
+            <p className="text-blue-200 text-xs sm:text-sm mt-1">
               {currentTime.toLocaleDateString('en-IN', {
                 weekday: 'long',
                 year: 'numeric',
@@ -170,35 +333,35 @@ const UniversityCommandCentre = ({ userRole }) => {
               })} • {currentTime.toLocaleTimeString('en-IN')}
             </p>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 self-end sm:self-auto">
             <div className="text-right">
-              <div className="text-2xl font-bold">Live</div>
-              <div className="text-blue-200">Command Centre</div>
+              <div className="text-xl sm:text-2xl font-bold">Live</div>
+              <div className="text-blue-200 text-xs sm:text-sm">Command Centre</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Interactive Dashboard Tiles */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {interactiveTiles.map((tile, index) => (
           <Card
             key={index}
             className="hover:shadow-lg transition-all duration-200 cursor-pointer group hover:-translate-y-1"
             onClick={tile.action}
           >
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div className="flex-1">
-                  <div className={`w-12 h-12 ${tile.color} rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-md`}>
-                    <tile.icon className="w-6 h-6 text-white" />
+                  <div className={`w-10 h-10 sm:w-12 sm:h-12 ${tile.color} rounded-lg flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 transition-transform shadow-md`}>
+                    <tile.icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                   </div>
-                  <h3 className="font-semibold text-gray-900 mb-1">{tile.title}</h3>
-                  <p className="text-sm text-gray-600 mb-3">{tile.description}</p>
+                  <h3 className="font-semibold text-gray-900 text-sm sm:text-base mb-1">{tile.title}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600 mb-2 sm:mb-3">{tile.description}</p>
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <Badge variant="secondary" className="text-lg font-bold shadow-sm">
+                <Badge variant="secondary" className="text-sm sm:text-lg font-bold shadow-sm">
                   {tile.count}
                 </Badge>
                 <span className="text-xs text-gray-400 group-hover:text-gray-600 transition-colors">
@@ -210,77 +373,112 @@ const UniversityCommandCentre = ({ userRole }) => {
         ))}
       </div>
 
-      {/* Main Dashboard Tabs */}
-<Tabs defaultValue="overview" className="space-y-6">
-  <div className="relative">
-  <TabsList className="w-full overflow-x-auto pb-2 shadow-sm">
-    <div className="flex space-x-5 min-w-max sm:min-w-0 sm:space-x-3 md:space-x-4">
-      <TabsTrigger value="overview" className="px-4 py-2 whitespace-nowrap text-sm sm:text-base md:text-lg">
-        Overview
-      </TabsTrigger>
-      <TabsTrigger value="approvals" className="px-4 py-2 whitespace-nowrap text-sm sm:text-base md:text-lg">
-        Approvals
-      </TabsTrigger>
-      <TabsTrigger value="analytics" className="px-4 py-2 whitespace-nowrap text-sm sm:text-base md:text-lg">
-        Analytics
-      </TabsTrigger>
-      <TabsTrigger value="biometric" className="px-4 py-2 whitespace-nowrap text-sm sm:text-base md:text-lg">
-        Biometric
-      </TabsTrigger>
-      <TabsTrigger value="meetings" className="px-4 py-2 whitespace-nowrap text-sm sm:text-base md:text-lg">
-        Meetings
-      </TabsTrigger>
-      <TabsTrigger value="alerts" className="px-4 py-2 whitespace-nowrap text-sm sm:text-base md:text-lg">
-        Smart Alerts
-      </TabsTrigger>
-    </div>
-  </TabsList>
-</div>
+      {/* Main Dashboard Tabs - Improved Responsive Design */}
+      <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6 "> {/* Pass selectedTab and its setter */}
+        <div className="relative">
+          <div className="block md:hidden overflow-x-auto">
+            <TabsList className="inline-flex gap-2 min-w-max pb-2">
+              <TabsTrigger value="overview" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-xs whitespace-nowrap">
+                <FileText className="w-3 h-3  mr-1" />
+                Overview
+              </TabsTrigger>
+              <TabsTrigger value="approvals" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-xs whitespace-nowrap">
+                <CheckCircle className="w-3 h-3 mr-1" />
+                Approvals
+              </TabsTrigger>
+              <TabsTrigger value="analytics" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-xs whitespace-nowrap">
+                <TrendingUp className="w-3 h-3 mr-1" />
+                Analytics
+              </TabsTrigger>
+              <TabsTrigger value="biometric" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-xs whitespace-nowrap">
+                <Users className="w-3 h-3 mr-1" />
+                Biometric
+              </TabsTrigger>
+              <TabsTrigger value="meetings" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-xs whitespace-nowrap">
+                <Calendar className="w-3 h-3 mr-1" />
+                Meetings
+              </TabsTrigger>
+              <TabsTrigger value="alerts" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-xs whitespace-nowrap">
+                <Bell className="w-3 h-3 mr-1" />
+                Alerts
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
-        <TabsContent value="overview" className="space-y-6">
+          <div className="hidden md:flex items-center justify-center">
+            <TabsList className="grid grid-cols-6 gap-20 pb-2">
+              <TabsTrigger value="overview" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-base whitespace-nowrap">
+                <FileText className="w-4 h-4 mr-2" />
+                Overview
+              </TabsTrigger>
+              <TabsTrigger value="approvals" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-base whitespace-nowrap">
+                <CheckCircle className="w-4 h-4 mr-2" />
+                Approvals
+              </TabsTrigger>
+              <TabsTrigger value="analytics" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-base whitespace-nowrap">
+                <TrendingUp className="w-4 h-4 mr-2" />
+                Analytics
+              </TabsTrigger>
+              <TabsTrigger value="biometric" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-base whitespace-nowrap">
+                <Users className="w-4 h-4 mr-2" />
+                Biometric
+              </TabsTrigger>
+              <TabsTrigger value="meetings" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-base whitespace-nowrap">
+                <Calendar className="w-4 h-4 mr-2" />
+                Meetings
+              </TabsTrigger>
+              <TabsTrigger value="alerts" selectedValue={selectedTab} onValueChange={setSelectedTab} className="flex items-center justify-center py-2 text-base whitespace-nowrap">
+                <Bell className="w-4 h-4 mr-2" />
+                Alerts
+              </TabsTrigger>
+            </TabsList>
+          </div>
+        </div>
+
+        <TabsContent value="overview" selectedValue={selectedTab} className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Today's Birthdays */}
             <Card className="shadow-sm">
               <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="flex items-center gap-2">
-                    <Cake className="w-5 h-5" />
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                    <Cake className="w-4 h-4 sm:w-5 sm:h-5" />
                     Birthday Celebrations
                   </CardTitle>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm">Auto Greetings</span>
+                    <span className="text-xs sm:text-sm">Auto Greetings</span>
                     <Switch
                       checked={birthdayGreetingsEnabled}
                       onCheckedChange={setBirthdayGreetingsEnabled}
-                      className="shadow-sm"
+                      className="shadow-sm h-4 sm:h-5 w-8 sm:w-10"
                     />
                   </div>
                 </div>
-                <CardDescription>Today's birthday celebrations</CardDescription>
+                <CardDescription className="text-xs sm:text-sm">Today's birthday celebrations</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   {birthdaysToday.map((person, index) => (
-                    <div 
-                      key={index} 
-                      className="flex items-center justify-between p-4 bg-yellow-50 rounded-lg shadow-[0_1px_3px_0_rgba(0,0,0,0.1)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] transition-shadow"
+                    <div
+                      key={index}
+                      className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 sm:p-4 bg-yellow-50 rounded-lg shadow-[0_1px_3px_0_rgba(0,0,0,0.1)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] transition-shadow"
                     >
                       <div>
-                        <p className="font-medium">{person.name}</p>
-                        <p className="text-sm text-gray-600">{person.department} • {person.type}</p>
+                        <p className="font-medium text-sm sm:text-base">{person.name}</p>
+                        <p className="text-xs sm:text-sm text-gray-600">{person.department} • {person.type}</p>
                       </div>
                       <Button
-  size="sm"
-  onClick={() => handleBirthdayGreeting(person)}
-  disabled={!birthdayGreetingsEnabled}
-  className={`shadow-sm ${
-    birthdayGreetingsEnabled 
-      ? 'bg-blue-600 hover:bg-blue-700 text-white' 
-      : 'bg-gray-200 text-gray-500'
-  }`}
->
-  Send Wishes 🎉
-</Button>
+                        size="sm"
+                        onClick={() => handleBirthdayGreeting(person)}
+                        disabled={!birthdayGreetingsEnabled}
+                        className={`shadow-sm mt-2 sm:mt-0 ${
+                          birthdayGreetingsEnabled
+                            ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                            : 'bg-gray-200 text-gray-500'
+                        }`}
+                      >
+                        Send Wishes 🎉
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -290,26 +488,31 @@ const UniversityCommandCentre = ({ userRole }) => {
             {/* Today's Meetings */}
             <Card className="shadow-sm">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Calendar className="w-5 h-5" />
+                <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                  <Calendar className="w-4 h-4 sm:w-5 sm:h-5" />
                   Today's Schedule
                 </CardTitle>
-                <CardDescription>Important meetings and events</CardDescription>
+                <CardDescription className="text-xs sm:text-sm">Important meetings and events</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   {todaysMeetings.map((meeting, index) => (
-                    <div 
-                      key={index} 
-                      className="flex items-center justify-between p-4 rounded-lg bg-white shadow-[0_1px_3px_0_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] transition-shadow"
+                    <div
+                      key={index}
+                      className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 sm:p-4 rounded-lg bg-white shadow-[0_1px_3px_0_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] transition-shadow"
                     >
-                      <div>
-                        <p className="font-medium">{meeting.title}</p>
-                        <p className="text-sm text-gray-600">
-                          {meeting.time} • {meeting.location} • {meeting.attendees} attendees
+                      <div className="mb-2 sm:mb-0">
+                        <p className="font-medium text-sm sm:text-base">{meeting.title}</p>
+                        <p className="text-xs sm:text-sm text-gray-600">
+                          <Clock className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
+                          {meeting.time} •
+                          <MapPin className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1 sm:ml-2 mr-1" />
+                          {meeting.location} •
+                          <Users className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1 sm:ml-2 mr-1" />
+                          {meeting.attendees} attendees
                         </p>
                       </div>
-                      <Button variant="outline" size="sm" className="shadow-sm">
+                      <Button variant="outline" size="sm" className="shadow-sm w-full sm:w-auto">
                         Join
                       </Button>
                     </div>
@@ -320,117 +523,119 @@ const UniversityCommandCentre = ({ userRole }) => {
           </div>
         </TabsContent>
 
-        <TabsContent value="approvals" className="space-y-6">
+        <TabsContent value="approvals" selectedValue={selectedTab} className="space-y-6">
           <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle>Pending Approvals Centre</CardTitle>
-              <CardDescription>Items requiring your immediate attention</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Pending Approvals Centre</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Items requiring your immediate attention</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table className="shadow-sm">
-                <TableHeader className="bg-gray-50">
-                  <TableRow className="shadow-sm">
-                    <TableHead>Type</TableHead>
-                    <TableHead>Details</TableHead>
-                    <TableHead>School</TableHead>
-                    <TableHead>Priority</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {pendingApprovals.map((item) => (
-                    <TableRow key={item.id} className="hover:shadow-sm">
-                      <TableCell className="font-medium">{item.type}</TableCell>
-                      <TableCell>{item.name}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="shadow-sm">{item.school}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={item.priority === 'High' ? 'destructive' : 'secondary'}
-                          className="shadow-sm"
-                        >
-                          {item.priority}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{item.date}</TableCell>
-                      <TableCell>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            onClick={() => handleApproval(item.id, 'approve')}
-                            className="shadow-sm"
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleApproval(item.id, 'reject')}
-                            className="shadow-sm"
-                          >
-                            Reject
-                          </Button>
-                        </div>
-                      </TableCell>
+              <div className="overflow-x-auto">
+                <Table className="shadow-sm min-w-[600px] sm:min-w-full">
+                  <TableHeader className="bg-gray-50">
+                    <TableRow className="shadow-sm">
+                      <TableHead className="text-xs sm:text-sm">Type</TableHead>
+                      <TableHead className="text-xs sm:text-sm">Details</TableHead>
+                      <TableHead className="text-xs sm:text-sm">School</TableHead>
+                      <TableHead className="text-xs sm:text-sm">Priority</TableHead>
+                      <TableHead className="text-xs sm:text-sm">Date</TableHead>
+                      <TableHead className="text-xs sm:text-sm">Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {pendingApprovals.map((item) => (
+                      <TableRow key={item.id} className="hover:shadow-sm">
+                        <TableCell className="font-medium text-xs sm:text-sm">{item.type}</TableCell>
+                        <TableCell className="text-xs sm:text-sm">{item.name}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="shadow-sm text-xs sm:text-sm">{item.school}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={item.priority === 'High' ? 'destructive' : 'secondary'}
+                            className="shadow-sm text-xs sm:text-sm"
+                          >
+                            {item.priority}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-xs sm:text-sm">{item.date}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-1 sm:gap-2">
+                            <Button
+                              size="sm"
+                              onClick={() => handleApproval(item.id, 'approve')}
+                              className="shadow-sm text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3"
+                            >
+                              Approve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleApproval(item.id, 'reject')}
+                              className="shadow-sm text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3"
+                            >
+                              Reject
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="analytics" className="space-y-6">
+        <TabsContent value="analytics" selectedValue={selectedTab} className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card className="shadow-sm">
               <CardHeader>
-                <CardTitle>Monthly Analytics</CardTitle>
-                <CardDescription>Administrative workflow insights</CardDescription>
+                <CardTitle className="text-base sm:text-lg">Monthly Analytics</CardTitle>
+                <CardDescription className="text-xs sm:text-sm">Administrative workflow insights</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
-                    <span>Total Approvals This Month</span>
-                    <Badge className="text-lg font-bold shadow-sm">247</Badge>
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="flex justify-between items-center p-2 sm:p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
+                    <span className="text-xs sm:text-sm">Total Approvals This Month</span>
+                    <Badge className="text-sm sm:text-lg font-bold shadow-sm">247</Badge>
                   </div>
-                  <div className="flex justify-between items-center p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
-                    <span>Average Processing Time</span>
-                    <Badge variant="secondary" className="shadow-sm">2.3 days</Badge>
+                  <div className="flex justify-between items-center p-2 sm:p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
+                    <span className="text-xs sm:text-sm">Average Processing Time</span>
+                    <Badge variant="secondary" className="shadow-sm text-xs sm:text-sm">2.3 days</Badge>
                   </div>
-                  <div className="flex justify-between items-center p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
-                    <span>Approval Rate</span>
-                    <Badge className="bg-green-500 shadow-sm">94.2%</Badge>
+                  <div className="flex justify-between items-center p-2 sm:p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
+                    <span className="text-xs sm:text-sm">Approval Rate</span>
+                    <Badge className="bg-green-500 shadow-sm text-xs sm:text-sm">94.2%</Badge>
                   </div>
-                  <div className="flex justify-between items-center p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
-                    <span>Pending Items</span>
-                    <Badge variant="destructive" className="shadow-sm">{pendingApprovals.length}</Badge>
+                  <div className="flex justify-between items-center p-2 sm:p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
+                    <span className="text-xs sm:text-sm">Pending Items</span>
+                    <Badge variant="destructive" className="shadow-sm text-xs sm:text-sm">{pendingApprovals.length}</Badge>
                   </div>
                 </div>
               </CardContent>
             </Card>
             <Card className="shadow-sm">
               <CardHeader>
-                <CardTitle>School-wise Performance</CardTitle>
-                <CardDescription>Departmental efficiency metrics</CardDescription>
+                <CardTitle className="text-base sm:text-lg">School-wise Performance</CardTitle>
+                <CardDescription className="text-xs sm:text-sm">Departmental efficiency metrics</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
+                <div className="space-y-2 sm:space-y-3">
                   {['SoICT', 'SoE', 'SoM', 'SoHSS', 'SoBSC'].map((school) => (
-                    <div 
-                      key={school} 
-                      className="flex justify-between items-center p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]"
+                    <div
+                      key={school}
+                      className="flex justify-between items-center p-2 sm:p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]"
                     >
-                      <span className="font-medium">{school}</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-20 bg-gray-200 rounded-full h-2 shadow-inner">
+                      <span className="font-medium text-xs sm:text-sm">{school}</span>
+                      <div className="flex items-center gap-1 sm:gap-2">
+                        <div className="w-16 sm:w-20 bg-gray-200 rounded-full h-2 shadow-inner">
                           <div
                             className="bg-blue-600 h-2 rounded-full shadow-sm"
                             style={{ width: `${Math.random() * 40 + 60}%` }}
                           />
                         </div>
-                        <span className="text-sm text-gray-600">
+                        <span className="text-xs text-gray-600">
                           {Math.floor(Math.random() * 40 + 60)}%
                         </span>
                       </div>
@@ -442,14 +647,14 @@ const UniversityCommandCentre = ({ userRole }) => {
           </div>
         </TabsContent>
 
-        <TabsContent value="biometric" className="space-y-6">
+        <TabsContent value="biometric" selectedValue={selectedTab} className="space-y-6">
           <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle>Live Biometric Dashboard</CardTitle>
-              <CardDescription>Real-time attendance monitoring</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Live Biometric Dashboard</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Real-time attendance monitoring</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-4 mb-4 sm:mb-6">
                 {[
                   { value: biometricSummary.totalPresent, label: 'Present Today', color: 'text-green-600' },
                   { value: biometricSummary.totalStaff, label: 'Total Staff', color: 'text-gray-600' },
@@ -457,55 +662,55 @@ const UniversityCommandCentre = ({ userRole }) => {
                   { value: biometricSummary.earlyDepartures, label: 'Early Exits', color: 'text-red-600' },
                   { value: biometricSummary.anomalies, label: 'Anomalies', color: 'text-purple-600' }
                 ].map((item, index) => (
-                  <div 
-                    key={index} 
-                    className="text-center p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]"
+                  <div
+                    key={index}
+                    className="text-center p-2 sm:p-3 rounded-lg shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]"
                   >
-                    <div className={`text-2xl font-bold ${item.color}`}>{item.value}</div>
-                    <div className="text-sm text-gray-600">{item.label}</div>
+                    <div className={`text-lg sm:text-2xl font-bold ${item.color}`}>{item.value}</div>
+                    <div className="text-xs sm:text-sm text-gray-600">{item.label}</div>
                   </div>
                 ))}
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-3 shadow-inner">
+              <div className="w-full bg-gray-200 rounded-full h-2 sm:h-3 shadow-inner">
                 <div
-                  className="bg-green-600 h-3 rounded-full shadow-sm"
+                  className="bg-green-600 h-2 sm:h-3 rounded-full shadow-sm"
                   style={{ width: `${(biometricSummary.totalPresent / biometricSummary.totalStaff) * 100}%` }}
                 />
               </div>
-              <p className="text-center text-sm text-gray-600 mt-2">
+              <p className="text-center text-xs sm:text-sm text-gray-600 mt-2">
                 {Math.round((biometricSummary.totalPresent / biometricSummary.totalStaff) * 100)}% Attendance Rate
               </p>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="meetings" className="space-y-6">
+        <TabsContent value="meetings" selectedValue={selectedTab} className="space-y-6">
           <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle>Meeting & Events Calendar</CardTitle>
-              <CardDescription>Scheduled meetings and university events</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Meeting & Events Calendar</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Scheduled meetings and university events</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {todaysMeetings.map((meeting, index) => (
-                  <div 
-                    key={index} 
-                    className="flex items-center justify-between p-4 rounded-lg bg-white shadow-[0_1px_3px_0_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] transition-shadow"
+                  <div
+                    key={index}
+                    className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 sm:p-4 rounded-lg bg-white shadow-[0_1px_3px_0_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] transition-shadow"
                   >
-                    <div className="flex-1">
-                      <h3 className="font-semibold">{meeting.title}</h3>
-                      <p className="text-sm text-gray-600 mt-1">
-                        <Clock className="w-4 h-4 inline mr-1" />
+                    <div className="flex-1 mb-2 sm:mb-0">
+                      <h3 className="font-semibold text-sm sm:text-base">{meeting.title}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600 mt-1">
+                        <Clock className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
                         {meeting.time} •
-                        <MapPin className="w-4 h-4 inline ml-2 mr-1" />
+                        <MapPin className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1 sm:ml-2 mr-1" />
                         {meeting.location} •
-                        <Users className="w-4 h-4 inline ml-2 mr-1" />
+                        <Users className="w-3 h-3 sm:w-4 sm:h-4 inline ml-1 sm:ml-2 mr-1" />
                         {meeting.attendees} attendees
                       </p>
                     </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm" className="shadow-sm">View Agenda</Button>
-                      <Button size="sm" className="shadow-sm">Join Meeting</Button>
+                    <div className="flex gap-1 sm:gap-2 w-full sm:w-auto">
+                      <Button variant="outline" size="sm" className="shadow-sm w-full sm:w-auto">View Agenda</Button>
+                      <Button size="sm" className="shadow-sm w-full sm:w-auto">Join Meeting</Button>
                     </div>
                   </div>
                 ))}
@@ -514,35 +719,35 @@ const UniversityCommandCentre = ({ userRole }) => {
           </Card>
         </TabsContent>
 
-        <TabsContent value="alerts" className="space-y-6">
+        <TabsContent value="alerts" selectedValue={selectedTab} className="space-y-6">
           <Card className="shadow-sm">
             <CardHeader>
-              <CardTitle>Smart Alerts & Notifications</CardTitle>
-              <CardDescription>AI-powered insights and priority alerts</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Smart Alerts & Notifications</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">AI-powered insights and priority alerts</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {smartAlerts.map((alert, index) => (
                   <div
                     key={index}
-                    className={`p-4 rounded-lg shadow-[0_1px_3px_0_rgba(0,0,0,0.1)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] transition-shadow ${
+                    className={`p-3 sm:p-4 rounded-lg shadow-[0_1px_3px_0_rgba(0,0,0,0.1)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1)] transition-shadow ${
                       alert.type === 'urgent' ? 'bg-red-50' :
                       alert.type === 'warning' ? 'bg-yellow-50' :
                       alert.type === 'info' ? 'bg-blue-50' :
                       'bg-green-50'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <AlertTriangle className={`w-5 h-5 ${
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3">
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <AlertTriangle className={`w-4 h-4 sm:w-5 sm:h-5 ${
                           alert.type === 'urgent' ? 'text-red-600' :
                           alert.type === 'warning' ? 'text-yellow-600' :
                           alert.type === 'info' ? 'text-blue-600' :
                           'text-green-600'
                         }`} />
-                        <span className="font-medium">{alert.message}</span>
+                        <span className="font-medium text-xs sm:text-sm">{alert.message}</span>
                       </div>
-                      <Button size="sm" variant="outline" className="shadow-sm">
+                      <Button size="sm" variant="outline" className="shadow-sm text-xs sm:text-sm w-full sm:w-auto">
                         {alert.action}
                       </Button>
                     </div>

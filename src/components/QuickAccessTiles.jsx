@@ -1,6 +1,4 @@
 import React from 'react';
-import { Card, CardContent } from '../components/ui/card';
-import { Badge } from '../components/ui/badge';
 import {
   Users,
   GraduationCap,
@@ -15,6 +13,46 @@ import {
   TrendingUp,
   Award
 } from 'lucide-react';
+
+// --- Integrated UI Components Start ---
+
+// Card Component and its sub-components
+const Card = ({ className, children, ...props }) => (
+  <div
+    className={`rounded-lg border bg-card text-card-foreground shadow-sm ${className}`}
+    {...props}
+  >
+    {children}
+  </div>
+);
+
+const CardContent = ({ className, children, ...props }) => (
+  <div className={`p-6 pt-0 ${className}`} {...props}>
+    {children}
+  </div>
+);
+
+// Badge Component
+const Badge = ({ className, variant, children, ...props }) => {
+  const baseClasses = 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2';
+  const variantClasses = {
+    default: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/80',
+    secondary: 'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
+    destructive: 'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80',
+    outline: 'text-foreground', // Default text color for outline, assuming a border will be applied by default.
+  };
+
+  return (
+    <div
+      className={`${baseClasses} ${variantClasses[variant || 'default']} ${className}`}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+};
+
+// --- Integrated UI Components End ---
 
 const QuickAccessTiles = () => {
   const tiles = [
@@ -127,8 +165,8 @@ const QuickAccessTiles = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {tiles.map((tile, index) => (
-          <Card 
-            key={index} 
+          <Card
+            key={index}
             className="hover:shadow-lg transition-all duration-200 cursor-pointer group hover:-translate-y-1"
           >
             <CardContent className="p-6">
@@ -142,8 +180,8 @@ const QuickAccessTiles = () => {
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <Badge 
-                  variant="secondary" 
+                <Badge
+                  variant="secondary"
                   className="text-sm font-medium"
                 >
                   {tile.count}
@@ -159,4 +197,5 @@ const QuickAccessTiles = () => {
     </div>
   );
 };
+
 export default QuickAccessTiles;

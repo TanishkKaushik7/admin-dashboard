@@ -1,10 +1,152 @@
 import React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Badge } from '../components/ui/badge';
-import { Input } from '../components/ui/input';
 import { GraduationCap, CheckCircle, AlertCircle, Clock } from 'lucide-react';
 
+// --- Integrated Card Components ---
+const Card = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={`rounded-lg border border-gray-200 bg-card text-card-foreground shadow-sm ${className}`}
+    {...props}
+  />
+));
+Card.displayName = "Card";
+
+const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={`flex flex-col space-y-1.5 p-6 ${className}`}
+    {...props}
+  />
+));
+CardHeader.displayName = "CardHeader";
+
+const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
+  <h3
+    ref={ref}
+    className={`text-2xl font-semibold leading-none tracking-tight ${className}`}
+    {...props}
+  />
+));
+CardTitle.displayName = "CardTitle";
+
+const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
+  <p
+    ref={ref}
+    className={`text-sm text-muted-foreground ${className}`}
+    {...props}
+  />
+));
+CardDescription.displayName = "CardDescription";
+
+const CardContent = React.forwardRef(({ className, ...props }, ref) => (
+  <div ref={ref} className={`p-6 pt-0 ${className}`} {...props} />
+));
+CardContent.displayName = "CardContent";
+
+// --- Integrated Button Component ---
+const Button = React.forwardRef(({ className, variant = "default", size = "default", asChild = false, ...props }, ref) => {
+  const Comp = asChild ? "span" : "button";
+  let baseClasses = "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
+  let variantClasses = "";
+  let sizeClasses = "";
+
+  switch (variant) {
+    case "default":
+      variantClasses = "bg-primary text-primary-foreground hover:bg-primary/90";
+      break;
+    case "destructive":
+      variantClasses = "bg-destructive text-destructive-foreground hover:bg-destructive/90";
+      break;
+    case "outline":
+      variantClasses = "border border-input bg-background hover:bg-accent hover:text-accent-foreground";
+      break;
+    case "secondary":
+      variantClasses = "bg-secondary text-secondary-foreground hover:bg-secondary/80";
+      break;
+    case "ghost":
+      variantClasses = "hover:bg-accent hover:text-accent-foreground";
+      break;
+    case "link":
+      variantClasses = "text-primary underline-offset-4 hover:underline";
+      break;
+    default:
+      variantClasses = "bg-primary text-primary-foreground hover:bg-primary/90";
+  }
+
+  switch (size) {
+    case "default":
+      sizeClasses = "h-10 px-4 py-2";
+      break;
+    case "sm":
+      sizeClasses = "h-9 rounded-md px-3";
+      break;
+    case "lg":
+      sizeClasses = "h-11 rounded-md px-8";
+      break;
+    case "icon":
+      sizeClasses = "h-10 w-10";
+      break;
+    default:
+      sizeClasses = "h-10 px-4 py-2";
+  }
+
+  return (
+    <Comp
+      className={`${baseClasses} ${variantClasses} ${sizeClasses} ${className}`}
+      ref={ref}
+      {...props}
+    />
+  );
+});
+Button.displayName = "Button";
+
+// --- Integrated Badge Component ---
+const Badge = React.forwardRef(({ className, variant = "default", ...props }, ref) => {
+  let baseClasses = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
+  let variantClasses = "";
+
+  switch (variant) {
+    case "default":
+      variantClasses = "border-transparent bg-primary text-primary-foreground hover:bg-primary/80";
+      break;
+    case "secondary":
+      variantClasses = "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80";
+      break;
+    case "destructive":
+      variantClasses = "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80";
+      break;
+    case "outline":
+      variantClasses = "text-foreground";
+      break;
+    default:
+      variantClasses = "border-transparent bg-primary text-primary-foreground hover:bg-primary/80";
+  }
+
+  return (
+    <div
+      ref={ref}
+      className={`${baseClasses} ${variantClasses} ${className}`}
+      {...props}
+    />
+  );
+});
+Badge.displayName = "Badge";
+
+// --- Integrated Input Component ---
+const Input = React.forwardRef(({ className, type, ...props }, ref) => {
+  return (
+    <input
+      type={type}
+      className={`flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      ref={ref}
+      {...props}
+    />
+  );
+});
+Input.displayName = "Input";
+
+
+// --- Original DegreeAudit Component ---
 const DegreeAudit = () => {
   const students = [
     {
@@ -94,9 +236,9 @@ const DegreeAudit = () => {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            <Input 
-              placeholder="Search by roll number or name..." 
-              className="w-full sm:max-w-sm shadow-sm focus:shadow-md transition-shadow duration-200" 
+            <Input
+              placeholder="Search by roll number or name..."
+              className="w-full sm:max-w-sm shadow-sm focus:shadow-md transition-shadow duration-200"
             />
             <div className="space-y-3">
               {students.map((student) => (
@@ -114,8 +256,8 @@ const DegreeAudit = () => {
                       student.status === 'eligible' ? 'default' :
                       student.status === 'pending' ? 'secondary' : 'destructive'
                     } className="self-start sm:self-center">
-                      {student.status === 'not_eligible' ? 'Not Eligible' : 
-                       student.status === 'eligible' ? 'Eligible' : 
+                      {student.status === 'not_eligible' ? 'Not Eligible' :
+                       student.status === 'eligible' ? 'Eligible' :
                        'Pending'}
                     </Badge>
                   </div>

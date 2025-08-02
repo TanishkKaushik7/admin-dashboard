@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { SidebarProvider } from '../components/ui/sidebar';
 import AdminSidebar from '../components/AdminSidebar';
 import AdminHeader from '../components/AdminHeader';
 import UniversityCommandCentre from '../components/UniversityCommandCentre';
-import EmployeeOnboarding from './EmployeeOnboarding';
+// import EmployeeOnboarding from './EmployeeOnboarding';
 import LeaveManagement from './LeaveManagement';
 import UserManagement from './UserManagement';
-import StudentOnboarding from './StudentOnboarding';
+// import StudentOnboarding from './StudentOnboarding';
 import CourseMapping from './CourseMapping';
 import ExamManagement from './ExamManagement';
 import DegreeAudit from './DegreeAudit';
@@ -24,6 +23,15 @@ const AdminDashboard = ({ userRole, onLogout }) => {
   const [activeModule, setActiveModule] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [desktopSidebarHidden, setDesktopSidebarHidden] = useState(false);
+
+  // Validate userRole against expected values
+  useEffect(() => {
+    const validRoles = ['admin', 'registrar', 'faculty', 'staff'];
+    if (!validRoles.includes(userRole)) {
+      console.error('Invalid user role detected');
+      onLogout(); // Force logout if invalid role
+    }
+  }, [userRole, onLogout]);
 
   const renderActiveModule = () => {
     switch (activeModule) {
@@ -60,7 +68,7 @@ const AdminDashboard = ({ userRole, onLogout }) => {
       case 'biometric':
         return <BiometricLogs />;
       case 'analytics':
-        return <WorkflowAnalytics />;
+        return <WorkflowAnalytics userRole={userRole} />;
       default:
         return <UniversityCommandCentre userRole={userRole} />;
     }
@@ -89,7 +97,7 @@ const AdminDashboard = ({ userRole, onLogout }) => {
       {/* Overlay for mobile */}
       {sidebarOpen && (
         <div 
-          className="fixed inset-0 z-30  bg-opacity-50 lg:hidden transition-opacity duration-300 ease-in-out"
+          className="fixed inset-0 z-30 bg-black bg-opacity-50 lg:hidden transition-opacity duration-300 ease-in-out"
           onClick={() => setSidebarOpen(false)}
         />
       )}

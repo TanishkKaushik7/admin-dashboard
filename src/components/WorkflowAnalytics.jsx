@@ -1,8 +1,129 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { TrendingUp, Clock, CheckCircle, AlertCircle, Calendar, BarChart3 } from 'lucide-react';
+
+// --- Internal UI Components (Replicated Basic Functionality & Styling) ---
+
+// Card Component
+const Card = ({ children, className }) => (
+  <div className={`rounded-lg border border-gray-200 bg-card text-card-foreground shadow-sm ${className}`}>
+    {children}
+  </div>
+);
+
+const CardHeader = ({ children, className }) => (
+  <div className={`flex flex-col space-y-1.5 p-4 sm:p-6 ${className}`}>
+    {children}
+  </div>
+);
+
+const CardTitle = ({ children, className }) => (
+  <h3 className={`text-xl font-semibold leading-none tracking-tight ${className}`}>
+    {children}
+  </h3>
+);
+
+const CardDescription = ({ children, className }) => (
+  <p className={`text-sm text-muted-foreground ${className}`}>
+    {children}
+  </p>
+);
+
+const CardContent = ({ children, className }) => (
+  <div className={`p-4 pt-0 sm:p-6 sm:pt-0 ${className}`}>
+    {children}
+  </div>
+);
+
+// Button Component
+const Button = ({ children, className, variant = 'default', size = 'default', onClick, disabled }) => {
+  let baseClasses = 'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
+  let variantClasses = '';
+  let sizeClasses = '';
+
+  switch (variant) {
+    case 'default':
+      variantClasses = 'bg-blue-600 text-white hover:bg-blue-700';
+      break;
+    case 'destructive':
+      variantClasses = 'bg-red-600 text-white hover:bg-red-700';
+      break;
+    case 'outline':
+      variantClasses = 'border border-gray-300 bg-white hover:bg-gray-100 hover:text-gray-900';
+      break;
+    case 'secondary':
+      variantClasses = 'bg-gray-200 text-gray-900 hover:bg-gray-300';
+      break;
+    case 'ghost':
+      variantClasses = 'hover:bg-gray-100 hover:text-gray-900';
+      break;
+    case 'link':
+      variantClasses = 'text-blue-600 underline-offset-4 hover:underline';
+      break;
+    default:
+      variantClasses = 'bg-blue-600 text-white hover:bg-blue-700';
+  }
+
+  switch (size) {
+    case 'default':
+      sizeClasses = 'h-10 px-4 py-2';
+      break;
+    case 'sm':
+      sizeClasses = 'h-9 rounded-md px-3';
+      break;
+    case 'lg':
+      sizeClasses = 'h-11 rounded-md px-8';
+      break;
+    case 'icon':
+      sizeClasses = 'h-10 w-10';
+      break;
+    default:
+      sizeClasses = 'h-10 px-4 py-2';
+  }
+
+  return (
+    <button className={`${baseClasses} ${variantClasses} ${sizeClasses} ${className}`} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+};
+
+
+// Select Components (Simplified - using native select for demonstration)
+const Select = ({ value, onValueChange, children }) => {
+  const handleChange = (event) => {
+    onValueChange(event.target.value);
+  };
+  return (
+    <select value={value} onChange={handleChange} className="w-full sm:w-[130px] shadow-sm flex h-10 items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1">
+      {children}
+    </select>
+  );
+};
+
+const SelectTrigger = ({ children, className }) => (
+  // In a native select, the trigger is the select itself.
+  // We place children inside the native select.
+  <>
+    {children}
+  </>
+);
+
+const SelectValue = ({ placeholder, children }) => (
+  // In a native select, the value is managed by the select element.
+  // We can use a span for placeholder text if the value is empty.
+  children || <option disabled value="">{placeholder}</option>
+);
+
+const SelectContent = ({ children }) => (
+  // In a native select, options are direct children.
+  <>
+    {children}
+  </>
+);
+
+const SelectItem = ({ value, children }) => (
+  <option value={value}>{children}</option>
+);
 
 const WorkflowAnalytics = () => {
   const [timeframe, setTimeframe] = useState('30');
@@ -30,27 +151,25 @@ const WorkflowAnalytics = () => {
   return (
     <div className="space-y-6 p-4 sm:p-6">
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Workflow Analytics</h1>
-        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-          <Select value={timeframe} onValueChange={setTimeframe}>
-            <SelectTrigger className="w-full sm:w-[180px] shadow-sm">
-              <Calendar className="h-4 w-4 mr-2" />
-              <SelectValue placeholder="Select timeframe" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="7">Last 7 days</SelectItem>
-              <SelectItem value="30">Last 30 days</SelectItem>
-              <SelectItem value="90">Last 90 days</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button className="w-full sm:w-auto">
-            <BarChart3 className="h-4 w-4 mr-2" />
-            Export Report
-          </Button>
-        </div>
-      </div>
-
+    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Workflow Analytics</h1>
+  <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+    <Select value={timeframe} onValueChange={setTimeframe}>
+      <SelectTrigger className="w-full sm:w-[130px] shadow-sm">
+        <SelectValue placeholder="Select timeframe" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="7">Last 7 days</SelectItem>
+        <SelectItem value="30">Last 30 days</SelectItem>
+        <SelectItem value="90">Last 90 days</SelectItem>
+      </SelectContent>
+    </Select>
+    <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white">
+      <BarChart3 className="h-4 w-4 mr-2" />
+      Export Report
+    </Button>
+  </div>
+</div>
       {/* Overview Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="shadow-md hover:shadow-lg transition-shadow duration-200">
